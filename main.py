@@ -16,6 +16,7 @@ for import_root in (plugin_dir, str(Path(plugin_dir) / "py_modules")):
 from helper import PLUGIN_NAME, errors
 from helper.build_flavor import SELF_UPDATE_ENABLED
 from helper.errors import PluginError
+from helper.validator import Validator
 from installer.apply import apply_mod_files
 from installer.backups import MissingModBackupError
 from installer.mod_ini import read_mod_ini, update_existing_ini_resolution, write_mod_ini
@@ -427,6 +428,7 @@ class Plugin:
                 catalog_path=unless_default(requested.catalog_path, DEFAULT_CATALOG_PATH),
                 offline_mode=previous.offline_mode,
                 custom_game_dirs=previous.custom_game_dirs,
+                language=previous.language,
                 ini_resolution_update_pending=(
                     previous.ini_resolution_update_pending
                     or (requested.ini_resolution_width, requested.ini_resolution_height)
@@ -473,6 +475,17 @@ class Plugin:
 
     async def get_offline_mode(self) -> bool:
         return get_store().load_settings().offline_mode
+
+    async def get_language(self) -> str:
+        return get_store().load_settings().language
+
+    async def set_language(self, language: str) -> str:
+        if not Validator.Settings.language(language):
+            raise PluginError(f"Unsupported language: {language}")
+        store = get_store()
+        store.save_settings(replace(store.load_settings(), language=language))
+        log.info("Language set to %s", language or "automatic")
+        return language
 
     async def get_disk_usage(self) -> int:
         return await asyncio.to_thread(get_store().disk_usage)
@@ -652,8 +665,6 @@ class Plugin:
 
                 conflicts = retry_once(apply, is_not_found, refresh_stale_catalog)
                 awaiting = bool(conflicts) and replace_existing_files is None
-                kept = sum(file in mod.files for file in conflicts) if replace_existing_files is False else 0
-                copied = 0 if awaiting else len(mod.files) - kept
             else:
                 if mod.source.kind == SourceKind.AUTHOR_DOWNLOAD:
                     mod = applied_download(mod, store.author_downloads_dir)
@@ -665,13 +676,12 @@ class Plugin:
                     store.set_applied_hash(path, mod.mod_id, None)
                     store.clear_last_scan()
                     log.warning("Mod %s failed, backup missing: %s", phase, mod_id)
-                    return {"applied": True, "copied_file_count": 0, "conflicting_files": [], "warning": str(error)}
+                    return {"applied": True, "conflicting_files": [], "warning": str(error)}
                 awaiting = bool(conflicts) and preserve_modified_ini is None
-                copied = 0
             _record_outcome(store, mod, path, applied, conflicts, awaiting)
 
         log.info("Mod %s completed: %s", phase, mod_id)
-        result: dict[str, object] = {"applied": applied, "copied_file_count": copied, "conflicting_files": conflicts}
+        result: dict[str, object] = {"applied": applied, "conflicting_files": conflicts}
         if ini_warnings:
             log.warning("Skipped INI resolution adjustment: %s", mod_id)
             result["ini_adjustment_warning"] = " ".join(ini_warnings)
@@ -715,10 +725,12 @@ class Plugin:
             return {"title": mod.name, "content": f"**Could not load the ReadMe.**\n\n{error}"}
         return {"title": mod.name, "content": content}
 
-    async def save_mod_ini(self, mod_id: str, game_path: str, content: str) -> dict[str, object]:
+    async def save_mod_ini(
+        self, mod_id: str, game_path: str, content: str, expected_content: str | None = None,
+    ) -> dict[str, object]:
         with log.on_error(f"Saving mod INI failed: {mod_id}"):
             mod, installed_game_path = self._resolve_mod_game(mod_id, game_path)
-            permissions_preserved = write_mod_ini(mod, installed_game_path, content)
+            permissions_preserved = write_mod_ini(mod, installed_game_path, content, expected_content=expected_content)
         if not permissions_preserved:
             log.warning("Could not keep INI file permissions: %s", mod_id)
         return {"saved": True, "ini_file": mod.ini_file, "permissions_preserved": permissions_preserved}

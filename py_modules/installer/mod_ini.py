@@ -101,23 +101,29 @@ def read_mod_ini(mod: ModDefinition, game_path: str) -> tuple[str, bool]:
         raise PluginError("Mod INI file is not valid UTF-8 text") from error
 
 
-def write_mod_ini(mod: ModDefinition, game_path: str, content: str, *, expected_content: bytes | None = None) -> bool:
-    if not isinstance(content, str):
+def write_mod_ini(mod: ModDefinition, game_path: str, content: str, *, expected_content: str | None = None) -> bool:
+    if not isinstance(content, str) or not isinstance(expected_content, (str, type(None))):
         raise PluginError("Mod INI content must be text")
     encoded_content = content.encode(text_files.TEXT_ENCODING)
+    expected = None if expected_content is None else expected_content.encode(text_files.TEXT_ENCODING)
     if len(encoded_content) > MAX_INI_SIZE_BYTES:
         raise PluginError(f"Mod INI content exceeds the {sizes.label(MAX_INI_SIZE_BYTES)} editor limit")
     ini_path = _ini_path(mod, game_path)
 
     def unchanged_since_read() -> None:
-        if expected_content is None:
+        if expected is None:
             return
         if not ini_path.is_file():
             raise PluginError("Mod INI no longer exists")
-        if files.read_limited(ini_path, MAX_INI_SIZE_BYTES + 1, "Mod INI file") != expected_content:
+        if files.read_limited(ini_path, MAX_INI_SIZE_BYTES + 1, "Mod INI file") != expected:
             raise PluginError("Mod INI changed during the update; try again")
 
-    return files.write_bytes_atomic(ini_path, encoded_content, keep_mode=True, before_replace=unchanged_since_read)
+    preserved = files.write_bytes_atomic(ini_path, encoded_content, keep_mode=True, before_replace=unchanged_since_read)
+    for mirror in game_folder.mirrors(mod, game_folder.root(game_path)):
+        mirror_path = _ini_path(mirror, game_path)
+        if mirror_path.is_file():
+            files.write_bytes_atomic(mirror_path, encoded_content, keep_mode=True)
+    return preserved
 
 
 def update_existing_ini_resolution(mod: ModDefinition, game_path: str, width: int, height: int) -> tuple[bool, bool]:
@@ -130,4 +136,4 @@ def update_existing_ini_resolution(mod: ModDefinition, game_path: str, width: in
     adjusted = rewrite_ini_resolution(original, width, height, mod.ini_resolution)
     if adjusted == original:
         return False, True
-    return True, write_mod_ini(mod, game_path, adjusted.decode(text_files.TEXT_ENCODING), expected_content=original)
+    return True, write_mod_ini(mod, game_path, adjusted.decode(text_files.TEXT_ENCODING), expected_content=content)

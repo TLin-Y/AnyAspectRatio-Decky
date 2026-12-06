@@ -28,14 +28,34 @@
       "executable": "AI_TheSomniumFiles.exe",
       "source": {
         "kind": "archive",
-        "path": "AI The Somnium Files/AI-The-Somnium-Files-v1.0.1.zip",
-        "sha256": "99eb3998b944fe79af16af887e0be848edab67b9a6cc773a65f52e6810692d64"
+        "path": "AI The Somnium Files/AI-The-Somnium-Files-v1.0.2.zip",
+        "sha256": "30919779f455e8d46231d1bb7898db476f713648ccc1d270159e68510ee3ff85"
       },
       "files": ["AI_TheSomniumFiles_Data/Managed/Assembly-CSharp.dll", "AI_TheSomniumFiles_Data/Managed/AI1Resolution.dll", "AI1_ARFix.ini"],
       "backups": [
         {"target": "AI_TheSomniumFiles_Data/Managed/Assembly-CSharp.dll", "backup": "AI_TheSomniumFiles_Data/Managed/Assembly-CSharp.dll.ai1-original.bak"}
       ],
       "ini_file": "AI1_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": []
+    },
+    {
+      "id": "alabaster-dawn",
+      "name": "Alabaster Dawn - Custom Aspect Ratio",
+      "steam_app_id": "3110760",
+      "install_dir": "Alabaster Dawn",
+      "executable": "alabaster_dawn.exe",
+      "executable_alternatives": ["alabaster_dawn"],
+      "source": {
+        "kind": "archive",
+        "path": "Alabaster Dawn/Alabaster-Dawn-v1.0.0.zip",
+        "sha256": "11d4004c34f62e62ddae3d0d28870f38e8962b739f2daef29b8b22183e37324c"
+      },
+      "files": ["package.json", "AlabasterDawn_ARFix.js", "AlabasterDawn_ARFix.ini"],
+      "backups": [
+        {"target": "package.json", "backup": "package.json.ad-original.bak"}
+      ],
+      "ini_file": "AlabasterDawn_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
       "wine_dll_overrides": []
     },
@@ -473,6 +493,36 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "god-of-war",
+      "name": "God of War - Custom Aspect Ratio",
+      "steam_app_id": "1593500",
+      "install_dir": "GodOfWar",
+      "executable": "GoW.exe",
+      "source": {
+        "kind": "archive",
+        "path": "God of War/God-of-War-v1.0.0.zip",
+        "sha256": "6d02bcc3efc27f2f43c7f8533c7ea7ead93ce8e2947acf0c87a9655700351cd1"
+      },
+      "files": ["dxgi.dll", "GoW_ARFix.asi", "GoW_ARFix.ini"],
+      "ini_file": "GoW_ARFix.ini",
+      "wine_dll_overrides": ["dxgi=n,b"]
+    },
+    {
+      "id": "god-of-war-ragnarok",
+      "name": "God of War Ragnarok - Custom Aspect Ratio",
+      "steam_app_id": "2322010",
+      "install_dir": "God of War Ragnarok",
+      "executable": "GoWR.exe",
+      "source": {
+        "kind": "archive",
+        "path": "God of War Ragnarok/God-of-War-Ragnarok-v1.0.0.zip",
+        "sha256": "eb5d7d082fd042a3fa0e9b6d4892ff476330ef94c2c5e3111b894e3103214796"
+      },
+      "files": ["winhttp.dll", "GoWR_ARFix.asi", "GoWR_ARFix.ini"],
+      "ini_file": "GoWR_ARFix.ini",
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "guacamelee-2",
       "name": "Guacamelee! 2 - Custom Aspect Ratio",
       "steam_app_id": "534550",
@@ -515,9 +565,10 @@
       "source": {
         "kind": "archive",
         "path": "Life is Strange 2/Life-is-Strange-2-v1.0.0.zip",
-        "sha256": "0d24f3dda78a2a28b3792f7b5d23db244a970bb2c37829cbcc9c7fd1dd08f35d",
+        "sha256": "192da9225876bb4d52e35362b28f45a8ab14ca66b122dbe72d6ace21948e4870",
         "destination": "LIS2/Binaries/Win64"
       },
+      "display_tags": ["proton-only"],
       "files": ["LIS2/Binaries/Win64/dinput8.dll", "LIS2/Binaries/Win64/LIS2_ARFix.asi", "LIS2/Binaries/Win64/LIS2_ARFix.ini"],
       "ini_file": "LIS2/Binaries/Win64/LIS2_ARFix.ini",
       "wine_dll_overrides": ["dinput8=n,b"]
@@ -562,8 +613,8 @@
       "executable": "MonsterHunterRise.exe",
       "source": {
         "kind": "archive",
-        "path": "Monster Hunter Rise/Monster-Hunter-Rise-v1.2.0.zip",
-        "sha256": "0caeeb8dc9e9a1fb4b6ef4d1fd532e8f90af2eb0fccdee07238cb79341e192f9"
+        "path": "Monster Hunter Rise/Monster-Hunter-Rise-v1.3.0.zip",
+        "sha256": "80542fd4d31489d4b7976cdc9547489e7b272dae8eaf89b3fa3b51e695f8cd2d"
       },
       "files": ["dinput8.dll", "MHRiseFix.asi", "MHRiseFix.ini"],
       "ini_file": "MHRiseFix.ini",
@@ -578,11 +629,28 @@
       "executable": "MonsterHunterWorld.exe",
       "source": {
         "kind": "archive",
-        "path": "Monster Hunter World/Monster-Hunter-World-v1.0.0.zip",
-        "sha256": "21f9bb8927e98a6ebc50ab3308550f7c3e27034d93c4cda63f0eea0eb8259ba4"
+        "path": "Monster Hunter World/Monster-Hunter-World-v1.1.0.zip",
+        "sha256": "1740276f8c6fb732463a1280dd06640092f3da14944c9960df4df9a9540ff187"
       },
       "files": ["dinput8.dll", "MonsterHunterWorld_ARFix.asi", "MonsterHunterWorld_ARFix.ini"],
       "ini_file": "MonsterHunterWorld_ARFix.ini",
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
+      "id": "mortal-kombat-11",
+      "name": "Mortal Kombat 11 - Custom Aspect Ratio",
+      "steam_app_id": "976310",
+      "install_dir": "Mortal Kombat 11",
+      "executable": "Binaries/Retail/MK11.exe",
+      "executable_alternatives": ["Binaries/Retail/MK11_DX12.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "Mortal Kombat 11/Mortal-Kombat-11-v1.0.0.zip",
+        "sha256": "05ed91f0cc106028f7c2a79b6f4554851c92cc8a82791f40192a8891544a634d",
+        "destination": "Binaries/Retail"
+      },
+      "files": ["Binaries/Retail/dinput8.dll", "Binaries/Retail/MK11_ARFix.asi"],
+      "ini_file": null,
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
@@ -815,8 +883,8 @@
       "executable_alternatives": ["x64Vk/Hades.exe"],
       "source": {
         "kind": "archive",
-        "path": "Hades/Hades-v1.0.0.zip",
-        "sha256": "afca87134770fd940729e141523f8ad35922eca05109130eeda2bebf4c643c2e"
+        "path": "Hades/Hades-v1.1.0.zip",
+        "sha256": "76b987a478468d6872cc52ef4b1e0b4f884a591b993fd02fd96e0531c3cc4142"
       },
       "files": ["x64/winmm.dll", "x64/Hades_ARFix.asi", "x64/Hades_ARFix.ini", "x64Vk/winmm.dll", "x64Vk/Hades_ARFix.asi", "x64Vk/Hades_ARFix.ini"],
       "ini_file": "x64Vk/Hades_ARFix.ini",
@@ -914,6 +982,103 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "rayman-legends-retold",
+      "name": "Rayman Legends Retold - Custom Aspect Ratio",
+      "steam_app_id": "4084710",
+      "install_dir": "Rayman Legends Retold",
+      "executable": "RaymanLegendsRetold_steam.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Rayman Legends Retold/Rayman-Legends-Retold-v1.0.1.zip",
+        "sha256": "78e31ae14b685749fd073928996879b703e4207faa73f8e91f1ab9eead44fae4"
+      },
+      "files": ["dinput8.dll", "RaymanLegendsRetold_ARFix.asi", "RaymanLegendsRetold_ARFix.ini"],
+      "ini_file": "RaymanLegendsRetold_ARFix.ini",
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
+      "id": "sea-of-stars",
+      "name": "Sea of Stars - Custom Aspect Ratio",
+      "steam_app_id": "1244090",
+      "install_dir": "Sea of Stars",
+      "executable": "SeaOfStars.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Sea of Stars/Sea-of-Stars-v1.0.0.zip",
+        "sha256": "84e2fc11a08a6a41560f7bf76a7f210df2fc8aed5509c38b5c799a086f14cc91"
+      },
+      "files": ["winhttp.dll", "SeaOfStars_ARFix.asi", "SeaOfStars_ARFix.ini"],
+      "ini_file": "SeaOfStars_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
+      "id": "shinobi-art-of-vengeance",
+      "name": "SHINOBI: Art of Vengeance - Custom Aspect Ratio",
+      "steam_app_id": "2361770",
+      "install_dir": "SHINOBI_AOV",
+      "executable": "SHINOBI_AOV.exe",
+      "source": {
+        "kind": "archive",
+        "path": "SHINOBI Art of Vengeance/SHINOBI-Art-of-Vengeance-v1.0.0.zip",
+        "sha256": "60d231a18325af32b1bee519eb597068eacb9e66e234d05b6022845118986314"
+      },
+      "files": ["winhttp.dll", "SHINOBI_AOV_ARFix.asi", "SHINOBI_AOV_ARFix.ini"],
+      "ini_file": "SHINOBI_AOV_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
+      "id": "naruto-shippuden-ultimate-ninja-storm-4",
+      "name": "NARUTO SHIPPUDEN: Ultimate Ninja STORM 4 - Custom Aspect Ratio",
+      "steam_app_id": "349040",
+      "install_dir": "NARUTO SHIPPUDEN Ultimate Ninja STORM 4",
+      "executable": "NSUNS4.exe",
+      "source": {
+        "kind": "archive",
+        "path": "NARUTO SHIPPUDEN Ultimate Ninja STORM 4/NARUTO-SHIPPUDEN-Ultimate-Ninja-STORM-4-v1.0.0.zip",
+        "sha256": "9d47c8e7f56950a3a1d6bfafc1a3baca718c33d25413f7e7609bdf971bff1721"
+      },
+      "files": ["winmm.dll", "NSUNS4_ARFix.asi", "NSUNS4_ARFix.ini"],
+      "ini_file": "NSUNS4_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winmm=n,b"]
+    },
+    {
+      "id": "naruto-x-boruto-ultimate-ninja-storm-connections",
+      "name": "NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS - Custom Aspect Ratio",
+      "steam_app_id": "1020790",
+      "install_dir": "NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS",
+      "executable": "NSUNSC.exe",
+      "source": {
+        "kind": "archive",
+        "path": "NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS/NARUTO-X-BORUTO-Ultimate-Ninja-STORM-CONNECTIONS-v1.0.0.zip",
+        "sha256": "059eb7a076ddc0275ef593e1e816eeb82ef3f7763abf1f33743bad58dc625c73"
+      },
+      "files": ["dinput8.dll", "NSUNSC_ARFix.asi", "NSUNSC_ARFix.ini"],
+      "ini_file": "NSUNSC_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
+      "id": "dragon-ball-z-kakarot",
+      "name": "DRAGON BALL Z: KAKAROT - Custom Aspect Ratio",
+      "steam_app_id": "851850",
+      "install_dir": "DRAGON BALL Z KAKAROT",
+      "executable": "AT/Binaries/Win64/AT-Win64-Shipping.exe",
+      "source": {
+        "kind": "archive",
+        "path": "DRAGON BALL Z KAKAROT/DRAGON-BALL-Z-KAKAROT-v1.0.0.zip",
+        "sha256": "8f94c381474532d4314d6f828c485e9cc1d9876709f2a95cf4f19783ed865b8b",
+        "destination": "AT/Binaries/Win64"
+      },
+      "files": ["AT/Binaries/Win64/winhttp.dll", "AT/Binaries/Win64/DBZK_ARFix.asi", "AT/Binaries/Win64/DBZK_ARFix.ini"],
+      "ini_file": "AT/Binaries/Win64/DBZK_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "mirror_destinations": ["dlc/Remaster/AT/Binaries/Win64"],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "dave-the-diver",
       "name": "DAVE THE DIVER - Custom Aspect Ratio",
       "steam_app_id": "1868140",
@@ -921,13 +1086,14 @@
       "executable": "DaveTheDiver.exe",
       "source": {
         "kind": "archive",
-        "path": "DAVE THE DIVER/DAVE-THE-DIVER-v1.2.1.zip",
-        "sha256": "039eb8277c0337422d2e52dc4ebe3401341cf1be4cabb92df6a8c079cfa43987"
+        "path": "DAVE THE DIVER/DAVE-THE-DIVER-v1.5.0.zip",
+        "sha256": "0395e2e408c63c7ed526c369da10c0c3176ebf9cf9e45afdc72f7dfc8fd97130"
       },
       "files": ["winmm.dll", "Dave_ARFix.asi", "Dave_ARFix.ini"],
       "ini_file": "Dave_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
-      "wine_dll_overrides": ["winmm=n,b"]
+      "wine_dll_overrides": ["winmm=n,b"],
+      "display_tags": ["adjustable-text-size"]
     },
     {
       "id": "dead-cells",
@@ -938,8 +1104,9 @@
       "source": {
         "kind": "archive",
         "path": "Dead Cells/Dead-Cells-v1.1.0.zip",
-        "sha256": "2dfc8f2e9735db5a3bfe06b4f8592fd9442e15d89ad31a1646561f7d736c0d7a"
+        "sha256": "06e2dd41f96e88d4c577f7b5779999060296b8200594f3667fc66a8cb3d7013d"
       },
+      "display_tags": ["proton-only"],
       "files": ["dinput8.dll", "deadcells_ARFix.asi", "deadcells_ARFix.ini"],
       "ini_file": "deadcells_ARFix.ini",
       "ini_resolution": [{"section": "Window", "width": "Width", "height": "Height", "kind": "pixels"}],
@@ -1003,12 +1170,96 @@
       "executable": "SNB.exe",
       "source": {
         "kind": "archive",
-        "path": "SANABI/SANABI-v1.1.0.zip",
-        "sha256": "7eb97a633fb7a7e9511597e7a4d5fac9551769e35e078ae07e5a0c6f126efa71"
+        "path": "SANABI/SANABI-v1.2.0.zip",
+        "sha256": "098081f6dffe1a4d7af40b096e43bc36cfa05927b3d91a483f9d41ff6e4765d2"
       },
       "files": ["winmm.dll", "SNB_ARFix.asi", "SNB_ARFix.ini"],
       "ini_file": "SNB_ARFix.ini",
       "wine_dll_overrides": ["winmm=n,b"]
+    },
+    {
+      "id": "metal-gear-rising-revengeance",
+      "name": "METAL GEAR RISING: REVENGEANCE - Custom Aspect Ratio",
+      "steam_app_id": "235460",
+      "install_dir": "METAL GEAR RISING REVENGEANCE",
+      "executable": "METAL GEAR RISING REVENGEANCE.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Metal Gear Rising Revengeance/Metal-Gear-Rising-Revengeance-v1.0.0.zip",
+        "sha256": "6f3dfe22a02759a64cf21db32300b737900f639e5c3bc3aeb2729a4c577c6a89"
+      },
+      "files": ["dinput8.dll", "MetalGearRisingRevengeance_ARFix.asi", "MetalGearRisingRevengeance_ARFix.ini"],
+      "ini_file": "MetalGearRisingRevengeance_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
+      "id": "mina-the-hollower",
+      "name": "Mina the Hollower - Custom Aspect Ratio",
+      "steam_app_id": "1875580",
+      "install_dir": "Mina the Hollower",
+      "executable": "MinaTheHollower.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Mina the Hollower/Mina-the-Hollower-v1.0.2.zip",
+        "sha256": "78a1e766cfb3ab748d8609d42987d611c3718a761da87f9d684cbcf0f5e339b7"
+      },
+      "display_tags": ["proton-only"],
+      "files": ["dxgi.dll", "MinaTheHollower_ARFix.asi", "MinaTheHollower_ARFix.ini"],
+      "ini_file": "MinaTheHollower_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dxgi=n,b"]
+    },
+    {
+      "id": "shogun-showdown",
+      "name": "Shogun Showdown - Custom Aspect Ratio",
+      "steam_app_id": "2084000",
+      "install_dir": "Shogun Showdown",
+      "executable": "ShogunShowdown.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Shogun Showdown/Shogun-Showdown-v1.0.0.zip",
+        "sha256": "8b06e467c7dc0a28a573879ca3ca40dcff6fcb3b13bc592b4ba79cd694456443"
+      },
+      "files": ["winhttp.dll", "ShogunShowdown_ARFix.asi", "ShogunShowdown_ARFix.ini"],
+      "display_tags": ["proton-only", "press-f9-to-zoom"],
+      "ini_file": "ShogunShowdown_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
+      "id": "the-messenger",
+      "name": "The Messenger - Custom Aspect Ratio",
+      "steam_app_id": "764790",
+      "install_dir": "The Messenger",
+      "executable": "TheMessenger.exe",
+      "source": {
+        "kind": "archive",
+        "path": "The Messenger/The-Messenger-v1.1.1.zip",
+        "sha256": "5ecacd3356865555435d13903fff8230044980f2e276ce710fac8052d6b3df3e"
+      },
+      "files": ["winhttp.dll", "TheMessenger_ARFix.asi", "TheMessenger_ARFix.ini"],
+      "ini_file": "TheMessenger_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
+      "id": "to-the-moon",
+      "name": "To the Moon - Custom Aspect Ratio",
+      "steam_app_id": "206440",
+      "install_dir": "To the Moon",
+      "executable": "To the Moon (SerenityForge)/To the Moon.exe",
+      "executable_alternatives": ["Minisode_1 (SerenityForge)/To the Moon - Sigmund Minisode 1.exe", "Minisode_2 (SerenityForge)/To the Moon - Sigmund Minisode 2.exe", "To the Moon/To the Moon.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "To the Moon/To-the-Moon-v1.0.0.zip",
+        "sha256": "04e5c9311baa8d0c781e1be8a3bbc72678f75c47bcb082861cb654d5f15e8262"
+      },
+      "files": ["ToTheMoon_ARFix.ini", "To the Moon/winmm.dll", "To the Moon/ToTheMoon_ARFix.asi", "To the Moon/ToTheMoon_ARFix.rb", "To the Moon (SerenityForge)/winhttp.dll", "To the Moon (SerenityForge)/ToTheMoonSF_ARFix.asi", "Minisode_1 (SerenityForge)/winhttp.dll", "Minisode_1 (SerenityForge)/ToTheMoonSF_ARFix.asi", "Minisode_2 (SerenityForge)/winhttp.dll", "Minisode_2 (SerenityForge)/ToTheMoonSF_ARFix.asi"],
+      "display_tags": ["proton-only"],
+      "ini_file": "ToTheMoon_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winmm=n,b", "winhttp=n,b"]
     },
     {
       "id": "palworld",
@@ -1035,13 +1286,14 @@
       "executable": "P5R.exe",
       "source": {
         "kind": "archive",
-        "path": "Persona 5 Royal/Persona-5-Royal-v2.4.6.zip",
-        "sha256": "365b13ca36b958c68b9f92acdfdcbf24c25e4f22929630a2052cf64af615d3d1"
+        "path": "Persona 5 Royal/Persona-5-Royal-v2.4.8.zip",
+        "sha256": "d19cd13bcedfd9627c0845dfec062800aca3d20264860405184e0579f350f00a"
       },
       "files": ["dinput8.dll", "P5R_ARFix.asi", "P5R_ARFix.ini"],
       "ini_file": "P5R_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
-      "wine_dll_overrides": ["dinput8=n,b"]
+      "wine_dll_overrides": ["dinput8=n,b"],
+      "display_tags": ["adjustable-text-size"]
     },
     {
       "id": "persona-4-golden",
@@ -1083,8 +1335,8 @@
       "executable": "re2.exe",
       "source": {
         "kind": "archive",
-        "path": "Resident Evil 2 Remake/Resident-Evil-2-Remake-v1.5.0.zip",
-        "sha256": "28ecc18a498a8db04ead63f008c05f34f7663baf10766082961f1818d50bb3e8"
+        "path": "Resident Evil 2 Remake/Resident-Evil-2-Remake-v1.6.0.zip",
+        "sha256": "69a195e56eb119c98dbd4b741329efae9b3eeae7e30d2ca52a5d35bfa11502cf"
       },
       "files": ["dinput8.dll", "RE2_ARFix.asi", "RE2_ARFix.ini"],
       "ini_file": "RE2_ARFix.ini",
@@ -1099,8 +1351,8 @@
       "executable": "re3.exe",
       "source": {
         "kind": "archive",
-        "path": "Resident Evil 3 Remake/Resident-Evil-3-Remake-v1.6.1.zip",
-        "sha256": "678bc6514fe9a7f87b08ddc1a972dfaf35d3f8c97bd6b2eb60572a4109ae9de4"
+        "path": "Resident Evil 3 Remake/Resident-Evil-3-Remake-v1.7.0.zip",
+        "sha256": "931b14a2cde800fd200d877d3d3edd9cb1b9c0f9065a6f453a2778e18184a290"
       },
       "files": ["dinput8.dll", "RE3_ARFix.asi", "RE3_ARFix.ini"],
       "ini_file": "RE3_ARFix.ini",
@@ -1115,8 +1367,8 @@
       "executable": "re4.exe",
       "source": {
         "kind": "archive",
-        "path": "Resident Evil 4 Remake/Resident-Evil-4-Remake-v1.5.0.zip",
-        "sha256": "01acc3030d4d56c77e0b22ab04e3ecaedb57041ee9a674849728eef508237a26"
+        "path": "Resident Evil 4 Remake/Resident-Evil-4-Remake-v1.6.0.zip",
+        "sha256": "40c5bd4ec27e11d16776dcb0f7eaff02d4e4541add85bc56f13cb3dbc0cbf79d"
       },
       "files": ["dinput8.dll", "RE4_ARFix.asi", "RE4_ARFix.ini"],
       "ini_file": "RE4_ARFix.ini",
@@ -1132,7 +1384,7 @@
       "source": {
         "kind": "archive",
         "path": "Resident Evil 7/Resident-Evil-7-v1.5.0.zip",
-        "sha256": "9a0c3781e8e455fac1e639334f11a37df13ff38963e6d2ff4616423bd45e0f1a"
+        "sha256": "f545201c5a2ba29d1747f0b94d4cb294712897d2f4aa5a92a3178e6b2dd271c1"
       },
       "files": ["dinput8.dll", "RE7_ARFix.asi", "RE7_ARFix.ini"],
       "ini_file": "RE7_ARFix.ini",
@@ -1148,7 +1400,7 @@
       "source": {
         "kind": "archive",
         "path": "Resident Evil Village/Resident-Evil-Village-v1.5.0.zip",
-        "sha256": "8daf2eea7f9eded5263841bef512dc79cbd40acb4811cf642e92002cbb19396d"
+        "sha256": "aebcc659f255e13fabf009bbd997e3956747f2978598c55295c9e7badcb93443"
       },
       "files": [
         "dinput8.dll",
@@ -1167,8 +1419,8 @@
       "executable": "re9.exe",
       "source": {
         "kind": "archive",
-        "path": "Resident Evil Requiem/Resident-Evil-Requiem-v1.1.0.zip",
-        "sha256": "6882fe60d1c7c44448ffcace428755e04c2fff5bb55221fe9ffa048889b1d7bd"
+        "path": "Resident Evil Requiem/Resident-Evil-Requiem-v1.2.0.zip",
+        "sha256": "6ebcd49f54e343f764eaee80899a545fe64c13b293968757a50db36a84ab42db"
       },
       "files": ["dinput8.dll", "RE9_ARFix.asi", "RE9_ARFix.ini"],
       "ini_file": "RE9_ARFix.ini",
@@ -1316,6 +1568,60 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "scarlet-nexus",
+      "name": "SCARLET NEXUS - Custom Aspect Ratio",
+      "steam_app_id": "775500",
+      "install_dir": "ScarletNexus",
+      "executable": "ScarletNexus/Binaries/Win64/ScarletNexus-Win64-Shipping.exe",
+      "executable_alternatives": ["ScarletNexus.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "SCARLET NEXUS/SCARLET-NEXUS-v1.0.0.zip",
+        "sha256": "306c5e167e07a4ea63bb58786c6be2886421aeb3e02e7cca658352b2d8367669",
+        "destination": "ScarletNexus/Binaries/Win64"
+      },
+      "files": ["ScarletNexus/Binaries/Win64/dxgi.dll", "ScarletNexus/Binaries/Win64/ScarletNexus_ARFix.asi", "ScarletNexus/Binaries/Win64/ScarletNexus_ARFix.ini"],
+      "ini_file": "ScarletNexus/Binaries/Win64/ScarletNexus_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dxgi=n,b"]
+    },
+    {
+      "id": "romancing-saga-2-revenge-of-the-seven",
+      "name": "Romancing SaGa 2: Revenge of the Seven - Custom Aspect Ratio",
+      "steam_app_id": "2455640",
+      "install_dir": "Romancing SaGa 2 RotS",
+      "executable": "Game/Binaries/Win64/Romancing SaGa 2 RotS-Win64.exe",
+      "executable_alternatives": ["Game/Binaries/Win64/Romancing SaGa 2 RotS Demo-Win64.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "Romancing SaGa 2 Revenge of the Seven/Romancing-SaGa-2-Revenge-of-the-Seven-v1.0.0.zip",
+        "sha256": "6cf0840555c82260186be5c927fba5a5b7e94bd4387e15a545c0ac125ce91bfa",
+        "destination": "Game/Binaries/Win64"
+      },
+      "files": ["Game/Binaries/Win64/dxgi.dll", "Game/Binaries/Win64/RS2RotS_ARFix.asi", "Game/Binaries/Win64/RS2RotS_ARFix.ini"],
+      "ini_file": "Game/Binaries/Win64/RS2RotS_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dxgi=n,b"]
+    },
+    {
+      "id": "the-king-of-fighters-xv",
+      "name": "THE KING OF FIGHTERS XV - Custom Aspect Ratio",
+      "steam_app_id": "1498570",
+      "install_dir": "THE KING OF FIGHTERS XV",
+      "executable": "KOFXV/Binaries/Win64/KOFXV-Win64-Shipping.exe",
+      "executable_alternatives": ["KOFXV_Steam.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "THE KING OF FIGHTERS XV/THE-KING-OF-FIGHTERS-XV-v1.0.0.zip",
+        "sha256": "b712941878a759440d708cb430021537e1fd362e424fd6d0df8ac6fac5e46393",
+        "destination": "KOFXV/Binaries/Win64"
+      },
+      "files": ["KOFXV/Binaries/Win64/dxgi.dll", "KOFXV/Binaries/Win64/KOFXV_ARFix.asi", "KOFXV/Binaries/Win64/KOFXV_ARFix.ini"],
+      "ini_file": "KOFXV/Binaries/Win64/KOFXV_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dxgi=n,b"]
+    },
+    {
       "id": "warriors-orochi-3-ultimate",
       "name": "Warriors Orochi 3 Ultimate - Custom Aspect Ratio",
       "steam_app_id": "1879330",
@@ -1366,6 +1672,7 @@
         "path": "external/Lyall/DeusExMDFix/DeusExMDFix_0.0.4.zip",
         "sha256": "179761d11d9462df21df585e639e6a1b33c19e4ae6d0f5a8ee750c395e8b2bb4"
       },
+      "display_tags": ["proton-only"],
       "files": [
         "retail/DeusExMDFix.asi",
         "retail/DeusExMDFix.ini",
@@ -2427,14 +2734,13 @@
       "executable": "x64.steam/Absolum.exe",
       "source": {
         "kind": "archive",
-        "path": "Reimpl-Absolum/Absolum-v0.1.0.zip",
-        "sha256": "2a492e8f2c50869d6455be95e02a0931d1119e1fe99516f64cfeaa3c6c07146a",
+        "path": "Absolum/Absolum-v1.0.0.zip",
+        "sha256": "d77f391cecaa2bf7870794e8b482f71d826c58d8d4e40e7ed9dddf304a76a326",
         "destination": "x64.steam"
       },
       "files": ["x64.steam/winhttp.dll", "x64.steam/Absolum_ARFix.asi", "x64.steam/Absolum_ARFix.ini"],
       "wine_dll_overrides": ["winhttp=n,b"],
-      "ini_file": "x64.steam/Absolum_ARFix.ini",
-      "ini_resolution": [{"section": "Window", "width": "Width", "height": "Height", "kind": "pixels"}]
+      "ini_file": "x64.steam/Absolum_ARFix.ini"
     },
     {
       "id": "doa5lrfix",
@@ -6840,7 +7146,7 @@
         "path": "external/p1xel8ted/Silksong Ultra-Wide/01. Silksong Ultra-Wide - Windows-Wine-Proton-32-0-1-8-1773743500.zip",
         "sha256": "ed6b2a1f8b1d2c995e3968e723b9c0d56271382875c9756480db818be3296c03"
       },
-      "display_tags": ["ultrawide-fov"],
+      "display_tags": ["proton-only", "ultrawide-fov"],
       "files": [
         "doorstop_config.ini",
         "winhttp.dll",
@@ -6892,7 +7198,7 @@
         "path": "external/p1xel8ted/Hollow Knight Ultra-Wide/01.HollowKnight_v0.1.2_WindowsProton.zip",
         "sha256": "aafb2dd576b3126f573f9c9952f71ff66b7b1908a498c0908bb6a5617db67afd"
       },
-      "display_tags": ["ultrawide-fov"],
+      "display_tags": ["proton-only", "ultrawide-fov"],
       "files": [
         "doorstop_config.ini",
         "winhttp.dll",
