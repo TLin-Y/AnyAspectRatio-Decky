@@ -109,6 +109,22 @@
       "wine_dll_overrides": []
     },
     {
+      "id": "call-of-juarez-gunslinger",
+      "name": "Call of Juarez: Gunslinger - Any Aspect Ratio",
+      "steam_app_id": "204450",
+      "install_dir": "CoJ Gunslinger",
+      "executable": "CoJGunslinger.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Call of Juarez Gunslinger/Call-of-Juarez-Gunslinger-v1.0.0.zip",
+        "sha256": "58df0ef538ab155b8031b14015c30062a3d76a4e93090d067f8c7d662d47e109"
+      },
+      "files": ["d3d9.dll", "CoJGunslinger_ARFix.asi", "CoJGunslinger_ARFix.ini"],
+      "ini_file": "CoJGunslinger_ARFix.ini",
+      "display_tags": ["fullscreen", "4x3-to-16x9-fix", "fov-fix"],
+      "wine_dll_overrides": ["d3d9=n,b"]
+    },
+    {
       "id": "code-vein",
       "name": "CODE VEIN - Custom Aspect Ratio",
       "steam_app_id": "678960",
@@ -141,6 +157,100 @@
       "files": ["CCFF7R/Binaries/Win64/dxgi.dll", "CCFF7R/Binaries/Win64/CCFF7R_ARFix.asi", "CCFF7R/Binaries/Win64/CCFF7R_ARFix.ini"],
       "ini_file": "CCFF7R/Binaries/Win64/CCFF7R_ARFix.ini",
       "wine_dll_overrides": ["dxgi=n,b"]
+    },
+    {
+      "id": "cuphead",
+      "name": "Cuphead - Custom Aspect Ratio",
+      "steam_app_id": "268910",
+      "install_dir": "Cuphead",
+      "executable": "Cuphead.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Cuphead/Cuphead-v1.0.0.zip",
+        "sha256": "8808ba63dac46d7560818add3c26bf1a675377d3535b95bd12c473363dd3c57d"
+      },
+      "files": ["winhttp.dll", "Cuphead_ARFix.asi", "Cuphead_ARFix.ini"],
+      "ini_file": "Cuphead_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"],
+      "display_tags": ["proton-only"]
+    },
+    {
+      "id": "tekken-7",
+      "name": "TEKKEN 7 - Custom Aspect Ratio",
+      "steam_app_id": "389730",
+      "install_dir": "TEKKEN 7",
+      "executable": "TekkenGame/Binaries/Win64/TekkenGame-Win64-Shipping.exe",
+      "executable_alternatives": ["TEKKEN 7.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "TEKKEN 7/TEKKEN-7-v1.0.0.zip",
+        "sha256": "5a1660741f6ed4bc02503b54a848c1b937ae09ed8d27a6587029b506190e359f",
+        "destination": "TekkenGame/Binaries/Win64"
+      },
+      "files": ["TekkenGame/Binaries/Win64/dinput8.dll", "TekkenGame/Binaries/Win64/TEKKEN7_ARFix.asi", "TekkenGame/Binaries/Win64/TEKKEN7_ARFix.ini"],
+      "ini_file": "TekkenGame/Binaries/Win64/TEKKEN7_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
+      "id": "tekken-8",
+      "name": "TEKKEN 8 - Custom Aspect Ratio",
+      "steam_app_id": "1778820",
+      "install_dir": "TEKKEN 8",
+      "executable": "Polaris/Binaries/Win64/Polaris-Win64-Shipping.exe",
+      "executable_alternatives": ["TEKKEN 8.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "TEKKEN 8/TEKKEN-8-v1.0.0.zip",
+        "sha256": "7a38d41cd9622e52f4142152936844852926c81e309d046082dfff495bc0e818",
+        "destination": "Polaris/Binaries/Win64"
+      },
+      "files": ["Polaris/Binaries/Win64/dinput8.dll", "Polaris/Binaries/Win64/TEKKEN8_ARFix.asi", "Polaris/Binaries/Win64/TEKKEN8_ARFix.ini"],
+      "ini_file": "Polaris/Binaries/Win64/TEKKEN8_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
+      "id": "virtua-fighter-5-revo-world-stage",
+      "name": "Virtua Fighter 5 R.E.V.O. World Stage - Custom Aspect Ratio",
+      "steam_app_id": "3112260",
+      "install_dir": "VFREVO",
+      "executable": "runtime/media/VFREVO.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Virtua Fighter 5 R.E.V.O. World Stage/Virtua-Fighter-5-R.E.V.O.-World-Stage-v1.0.0.zip",
+        "sha256": "6ee02b70ab9b804021467a95023da9a11a4943e4d5b0796cb930b68d63e8d2ff",
+        "destination": "runtime/media"
+      },
+      "files": ["runtime/media/dinput8.dll", "runtime/media/VFREVO_ARFix.asi", "runtime/media/VFREVO_ARFix.ini"],
+      "ini_file": "runtime/media/VFREVO_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
+      "id": "ace-combat-8-wings-of-theve",
+      "offline_only": true,
+      "name": "ACE COMBAT 8: WINGS OF THEVE - Custom Aspect Ratio",
+      "steam_app_id": "2288340",
+      "install_dir": "ACE COMBAT 8",
+      "executable": "Game/Binaries/Win64/AceCombat8.exe",
+      "executable_alternatives": ["start_protected_game.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "ACE COMBAT 8 Wings of Theve/ACE-COMBAT-8-Wings-of-Theve-v1.0.0.zip",
+        "sha256": "9083ce1dd27c21110da23cbac88789e882d233cb06faccd8e91f152ce16a5786",
+        "destination": "Game/Binaries/Win64"
+      },
+      "files": ["Game/Binaries/Win64/dinput8.dll", "Game/Binaries/Win64/AceCombat8_ARFix.asi", "Game/Binaries/Win64/AceCombat8_ARFix.ini", "Game/Binaries/Win64/AC8_Launcher.exe"],
+      "ini_file": "Game/Binaries/Win64/AceCombat8_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"],
+      "launcher_replacement": {
+        "source": "Game/Binaries/Win64/AC8_Launcher.exe",
+        "target": "start_protected_game.exe",
+        "backup": "start_protected_game-old.exe"
+      }
     },
     {
       "id": "dragonsword-awakening",
@@ -332,8 +442,8 @@
       "executable": "DW9.exe",
       "source": {
         "kind": "archive",
-        "path": "DYNASTY WARRIORS 9/Dynasty-Warriors-9-v1.0.0.zip",
-        "sha256": "dc6b2b6c5755f89d57bddddd8ec27a323e8589d4df65f199489528d418bc5883"
+        "path": "DYNASTY WARRIORS 9/Dynasty-Warriors-9-v1.0.1.zip",
+        "sha256": "7846ecbb16e61fa6d39ca69cfe5d6e24486bf8213d4eada28ec78cb727283252"
       },
       "files": ["dinput8.dll", "DW9_ARFix.asi", "DW9_ARFix.ini"],
       "ini_file": "DW9_ARFix.ini",
@@ -348,8 +458,8 @@
       "executable": "DW9Emp.exe",
       "source": {
         "kind": "archive",
-        "path": "DYNASTY WARRIORS 9 Empires/Dynasty-Warriors-9-Empires-v1.0.0.zip",
-        "sha256": "0e0e7b85c40acf05fa6cc6ccd0983bec51018b5e124bcab1981967cd23a4d6e5"
+        "path": "DYNASTY WARRIORS 9 Empires/Dynasty-Warriors-9-Empires-v1.0.1.zip",
+        "sha256": "eed9d128abd7db3070da0e946ad90c22a297e1c6f88e1fc0384159614053cf18"
       },
       "files": ["dinput8.dll", "DW9E_ARFix.asi", "DW9E_ARFix.ini"],
       "ini_file": "DW9E_ARFix.ini",
@@ -469,8 +579,8 @@
       "executable": "ffxv_s.exe",
       "source": {
         "kind": "archive",
-        "path": "Final Fantasy XV/Final-Fantasy-XV-v1.0.1.zip",
-        "sha256": "6871b91030b550c3f9a2788c59f11948e410a6fb7f797bad1e2457e39275943a"
+        "path": "Final Fantasy XV/Final-Fantasy-XV-v1.0.2.zip",
+        "sha256": "d84fc9cdd0fb312fb350db876872e2515e3dbe93d270ff42feb90f7217e91de1"
       },
       "files": ["dinput8.dll", "FFXV_ARFix.asi", "FFXV_ARFix.ini"],
       "ini_file": "FFXV_ARFix.ini",
@@ -484,8 +594,8 @@
       "executable": "ys8.exe",
       "source": {
         "kind": "archive",
-        "path": "Ys VIII Lacrimosa of DANA/Ys-VIII-Lacrimosa-of-DANA-v1.2.0.zip",
-        "sha256": "e65b42d8266b62795dfc85ddcd51a94789537f32771a5138ff2572cd3d2600a5"
+        "path": "Ys VIII Lacrimosa of DANA/Ys-VIII-Lacrimosa-of-DANA-v1.2.1.zip",
+        "sha256": "c0b4edfee2d56e19c3bd7ba1806d6c0676208ad03d3359657b264a472f897952"
       },
       "files": ["dinput8.dll", "Ys8_AspectPatch.asi", "Ys8_AspectPatch.ini"],
       "ini_file": "Ys8_AspectPatch.ini",
@@ -637,6 +747,23 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "mortal-kombat-1",
+      "name": "Mortal Kombat 1 - Custom Aspect Ratio",
+      "steam_app_id": "1971870",
+      "install_dir": "Mortal Kombat 1",
+      "executable": "MK12/Binaries/Win64/MK12.exe",
+      "executable_alternatives": ["MK12.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "Mortal Kombat 1/Mortal-Kombat-1-v1.0.0.zip",
+        "sha256": "45a3969c5b880c5d3d4c59ce55d63ae5aaa4d0bf4a687dc1f68a8f4aa950d64e",
+        "destination": "MK12/Binaries/Win64"
+      },
+      "files": ["MK12/Binaries/Win64/winhttp.dll", "MK12/Binaries/Win64/MK1_ARFix.asi", "MK12/Binaries/Win64/MK1_ARFix.ini"],
+      "ini_file": "MK12/Binaries/Win64/MK1_ARFix.ini",
+      "wine_dll_overrides": ["winhttp=n,b"]
+    },
+    {
       "id": "mortal-kombat-11",
       "name": "Mortal Kombat 11 - Custom Aspect Ratio",
       "steam_app_id": "976310",
@@ -645,12 +772,28 @@
       "executable_alternatives": ["Binaries/Retail/MK11_DX12.exe"],
       "source": {
         "kind": "archive",
-        "path": "Mortal Kombat 11/Mortal-Kombat-11-v1.0.0.zip",
-        "sha256": "05ed91f0cc106028f7c2a79b6f4554851c92cc8a82791f40192a8891544a634d",
+        "path": "Mortal Kombat 11/Mortal-Kombat-11-v1.1.0.zip",
+        "sha256": "df543e249d1e870f03873bfb85677f4ef5db95d9580eba984d1a0ae822faaaa0",
         "destination": "Binaries/Retail"
       },
-      "files": ["Binaries/Retail/dinput8.dll", "Binaries/Retail/MK11_ARFix.asi"],
-      "ini_file": null,
+      "files": ["Binaries/Retail/dinput8.dll", "Binaries/Retail/MK11_ARFix.asi", "Binaries/Retail/MK11_ARFix.ini"],
+      "ini_file": "Binaries/Retail/MK11_ARFix.ini",
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
+      "id": "injustice-2",
+      "name": "Injustice 2 - Custom Aspect Ratio",
+      "steam_app_id": "627270",
+      "install_dir": "Injustice2",
+      "executable": "Binaries/Retail/Injustice2.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Injustice 2/Injustice-2-v1.0.1.zip",
+        "sha256": "c9df6189a27b97b9c83f3966377f5ce017069d715ac55abe594dfd02f47e08c5",
+        "destination": "Binaries/Retail"
+      },
+      "files": ["Binaries/Retail/dinput8.dll", "Binaries/Retail/Injustice2_ARFix.asi", "Binaries/Retail/Injustice2_ARFix.ini"],
+      "ini_file": "Binaries/Retail/Injustice2_ARFix.ini",
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
@@ -689,6 +832,24 @@
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
       "display_tags": ["launcher-1920x1080-high"],
       "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
+      "id": "octopath-traveler",
+      "name": "OCTOPATH TRAVELER - Custom Aspect Ratio",
+      "steam_app_id": "921570",
+      "install_dir": "OCTOPATH TRAVELER",
+      "executable": "Octopath_Traveler/Binaries/Win64/Octopath_Traveler-Win64-Shipping.exe",
+      "executable_alternatives": ["Octopath_Traveler.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "OCTOPATH TRAVELER/OCTOPATH-TRAVELER-v1.0.0.zip",
+        "sha256": "a668d0bcd740c04a4bc2774d70224eb4fbe34caa49dd1de81401c8f95846a893",
+        "destination": "Octopath_Traveler/Binaries/Win64"
+      },
+      "files": ["Octopath_Traveler/Binaries/Win64/winhttp.dll", "Octopath_Traveler/Binaries/Win64/OctopathTraveler_ARFix.asi", "Octopath_Traveler/Binaries/Win64/OctopathTraveler_ARFix.ini"],
+      "ini_file": "Octopath_Traveler/Binaries/Win64/OctopathTraveler_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["winhttp=n,b"]
     },
     {
       "id": "one-piece-pirate-warriors-3",
@@ -880,15 +1041,16 @@
       "steam_app_id": "1145360",
       "install_dir": "Hades",
       "executable": "x64/Hades.exe",
-      "executable_alternatives": ["x64Vk/Hades.exe"],
+      "executable_alternatives": ["x64Vk/Hades.exe", "x86/Hades.exe"],
       "source": {
         "kind": "archive",
-        "path": "Hades/Hades-v1.1.0.zip",
-        "sha256": "76b987a478468d6872cc52ef4b1e0b4f884a591b993fd02fd96e0531c3cc4142"
+        "path": "Hades/Hades-v1.2.0.zip",
+        "sha256": "8d970926e8670045e0d16c554252a118bc19a97d5fde8bcac49d04c85e5cd9b9"
       },
-      "files": ["x64/winmm.dll", "x64/Hades_ARFix.asi", "x64/Hades_ARFix.ini", "x64Vk/winmm.dll", "x64Vk/Hades_ARFix.asi", "x64Vk/Hades_ARFix.ini"],
+      "files": ["x64/winmm.dll", "x64/Hades_ARFix.asi", "x64/Hades_ARFix.ini", "x64Vk/winmm.dll", "x64Vk/Hades_ARFix.asi", "x64Vk/Hades_ARFix.ini", "x86/winmm.dll", "x86/Hades_ARFix.asi", "x86/Hades_ARFix.ini"],
       "ini_file": "x64Vk/Hades_ARFix.ini",
-      "wine_dll_overrides": ["winmm=n,b"]
+      "wine_dll_overrides": ["winmm=n,b"],
+      "display_tags": ["proton-only"]
     },
     {
       "id": "ori-and-the-will-of-the-wisps",
@@ -964,6 +1126,25 @@
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
       "display_tags": ["must-read-readme", "new-res-in-game-menu"],
       "wine_dll_overrides": []
+    },
+    {
+      "id": "phantom-blade-zero",
+      "name": "Phantom Blade Zero - FOV Fix",
+      "steam_app_id": "4115450",
+      "install_dir": "PBZ",
+      "executable": "platform/steam/PBZ.exe",
+      "executable_alternatives": ["steam/PBZ.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "Phantom Blade Zero/Phantom-Blade-Zero-v1.0.0.zip",
+        "sha256": "7f5e7b09dfef80d735877eee2e6fbfe6f1a3c2f43dadfa23c7bc1f471b3ad111",
+        "destination": "platform/steam"
+      },
+      "files": ["platform/steam/winhttp.dll", "platform/steam/PBZ_ARFix.asi", "platform/steam/PBZ_ARFix.ini"],
+      "ini_file": "platform/steam/PBZ_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "display_tags": ["fov-fix"],
+      "wine_dll_overrides": ["winhttp=n,b"]
     },
     {
       "id": "rayman-legends",
@@ -1087,13 +1268,13 @@
       "source": {
         "kind": "archive",
         "path": "DAVE THE DIVER/DAVE-THE-DIVER-v1.5.0.zip",
-        "sha256": "0395e2e408c63c7ed526c369da10c0c3176ebf9cf9e45afdc72f7dfc8fd97130"
+        "sha256": "50f762cd152132af13e92363977b5e00a7a5ea786e8350e74eb3af4c01f5ef00"
       },
       "files": ["winmm.dll", "Dave_ARFix.asi", "Dave_ARFix.ini"],
       "ini_file": "Dave_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
       "wine_dll_overrides": ["winmm=n,b"],
-      "display_tags": ["adjustable-text-size"]
+      "display_tags": ["proton-only", "adjustable-text-size"]
     },
     {
       "id": "dead-cells",
@@ -1111,6 +1292,25 @@
       "ini_file": "deadcells_ARFix.ini",
       "ini_resolution": [{"section": "Window", "width": "Width", "height": "Height", "kind": "pixels"}],
       "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
+      "id": "denshattack",
+      "name": "Denshattack! - Custom Aspect Ratio",
+      "steam_app_id": "2524850",
+      "install_dir": "Denshattack",
+      "executable": "Denshattack_Proto/Binaries/Win64/Denshattack_Proto-Win64-Shipping.exe",
+      "executable_alternatives": ["Denshattack_Proto.exe"],
+      "source": {
+        "kind": "archive",
+        "path": "Denshattack/Denshattack-v1.0.0.zip",
+        "sha256": "f746e1308d49d01aaf0ecc627b829469432da1f77f239b4add225b61eb2ebfbe",
+        "destination": "Denshattack_Proto/Binaries/Win64"
+      },
+      "files": ["Denshattack_Proto/Binaries/Win64/winhttp.dll", "Denshattack_Proto/Binaries/Win64/Denshattack_ARFix.asi", "Denshattack_Proto/Binaries/Win64/Denshattack_ARFix.ini"],
+      "ini_file": "Denshattack_Proto/Binaries/Win64/Denshattack_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "display_tags": ["for-16x10"],
+      "wine_dll_overrides": ["winhttp=n,b"]
     },
     {
       "id": "devil-may-cry-4-special-edition",
@@ -1142,6 +1342,22 @@
       "files": ["dinput8.dll", "DevilMayCry5_ARFix.asi", "DevilMayCry5_ARFix.ini"],
       "ini_file": "DevilMayCry5_ARFix.ini",
       "ini_resolution": [{"section": "AspectRatio", "width": "AspectWidth", "height": "AspectHeight", "kind": "ratio"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
+      "id": "devil-may-cry-hd-collection",
+      "name": "Devil May Cry HD Collection - Custom Aspect Ratio",
+      "steam_app_id": "631510",
+      "install_dir": "Devil May Cry HD Collection",
+      "executable": "dmcLauncher.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Devil May Cry HD Collection/Devil-May-Cry-HD-Collection-v1.0.0.zip",
+        "sha256": "fbadc7b3e960d46496cdf785ee03fe1eeab3d2e276f01ba95946cbd6bdb92b5c"
+      },
+      "files": ["dinput8.dll", "DMCHD_ARFix.asi", "DMCHD_ARFix.ini"],
+      "ini_file": "DMCHD_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
@@ -1186,12 +1402,13 @@
       "source": {
         "kind": "archive",
         "path": "Metal Gear Rising Revengeance/Metal-Gear-Rising-Revengeance-v1.0.0.zip",
-        "sha256": "6f3dfe22a02759a64cf21db32300b737900f639e5c3bc3aeb2729a4c577c6a89"
+        "sha256": "d1f011f39aed796ab417d783f621f2660c1453a070402668bb0a5bd7cdc56da8"
       },
       "files": ["dinput8.dll", "MetalGearRisingRevengeance_ARFix.asi", "MetalGearRisingRevengeance_ARFix.ini"],
       "ini_file": "MetalGearRisingRevengeance_ARFix.ini",
       "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
-      "wine_dll_overrides": ["dinput8=n,b"]
+      "wine_dll_overrides": ["dinput8=n,b"],
+      "display_tags": ["proton-only"]
     },
     {
       "id": "mina-the-hollower",
@@ -1328,6 +1545,40 @@
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {
+      "id": "resident-evil-0",
+      "name": "Resident Evil 0 - Custom Aspect Ratio",
+      "steam_app_id": "339340",
+      "install_dir": "Resident Evil 0",
+      "executable": "re0hd.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Resident Evil 0/Resident-Evil-0-v1.0.1.zip",
+        "sha256": "c749c8d9c0ae150c7656881a444cbfd159f0a3c3282eb50e353758071aafd3b6"
+      },
+      "files": ["dinput8.dll", "ResidentEvil0_ARFix.asi", "ResidentEvil0_ARFix.ini"],
+      "ini_file": "ResidentEvil0_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "display_tags": ["for-16x10"],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
+      "id": "resident-evil-hd-remaster",
+      "name": "Resident Evil HD Remaster - Custom Aspect Ratio",
+      "steam_app_id": "304240",
+      "install_dir": "Resident Evil Biohazard HD REMASTER",
+      "executable": "bhd.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Resident Evil HD Remaster/Resident-Evil-HD-Remaster-v1.0.0.zip",
+        "sha256": "1c2b3b8a22c04e596080e250e14ca637f84d27387cf372c6e1b52d397d08af38"
+      },
+      "files": ["dinput8.dll", "ResidentEvilHD_ARFix.asi", "ResidentEvilHD_ARFix.ini"],
+      "ini_file": "ResidentEvilHD_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "display_tags": ["for-16x10"],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "resident-evil-2",
       "name": "Resident Evil 2 Remake - Custom Aspect Ratio",
       "steam_app_id": "883710",
@@ -1449,6 +1700,22 @@
       "wine_dll_overrides": ["winmm=n,b"]
     },
     {
+      "id": "tales-of-vesperia-definitive-edition",
+      "name": "Tales of Vesperia: Definitive Edition - Any Aspect Ratio",
+      "steam_app_id": "738540",
+      "install_dir": "Tales of Vesperia Definitive Edition",
+      "executable": "TOV_DE.exe",
+      "source": {
+        "kind": "archive",
+        "path": "Tales of Vesperia Definitive Edition/Tales-of-Vesperia-Definitive-Edition-v1.0.0.zip",
+        "sha256": "ce3a8b9d35a0aec448a0376f84d4aedd2548917aa84daa2aa3d4ee69474f8328"
+      },
+      "files": ["dinput8.dll", "TOV_DE_ARFix.asi", "TOV_DE_ARFix.ini"],
+      "ini_file": "TOV_DE_ARFix.ini",
+      "ini_resolution": [{"section": "Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
+      "wine_dll_overrides": ["dinput8=n,b"]
+    },
+    {
       "id": "the-adventures-of-elliot-the-millennium-tales",
       "name": "The Adventures of Elliot: The Millennium Tales - Custom Aspect Ratio",
       "steam_app_id": "3483510",
@@ -1490,8 +1757,8 @@
       "executable": "VisionsofMana/Binaries/Win64/VisionsofMana-Win64-Shipping.exe",
       "source": {
         "kind": "archive",
-        "path": "Visions of Mana/Visions-of-Mana-v1.0.0.zip",
-        "sha256": "c3422e564f577007318b1d9b0c774735b44308c0b0654fbca1599cf41334b2e2",
+        "path": "Visions of Mana/Visions-of-Mana-v1.1.0.zip",
+        "sha256": "8d3c3aa21ecce92d5da16b061184bf1dbcd79858fbb3327bcdb0bda6ddf79c39",
         "destination": "VisionsofMana/Binaries/Win64"
       },
       "files": [
@@ -1511,8 +1778,8 @@
       "executable": "SamuraiWarriors4DX.exe",
       "source": {
         "kind": "archive",
-        "path": "SAMURAI WARRIORS 4 DX/Samurai-Warriors-4-DX-v1.0.0.zip",
-        "sha256": "ae08175271e9ba265dc9e204910b23c90e419251956a6836884e3f56bb228bb8"
+        "path": "SAMURAI WARRIORS 4 DX/Samurai-Warriors-4-DX-v1.0.1.zip",
+        "sha256": "1b3145d18edfea6735bc4f8b574426b954a885fed962aaa1b1ff679eeb9e4bcc"
       },
       "files": ["dinput8.dll", "SW4DX_ARFix.asi", "SW4DX_ARFix.ini"],
       "ini_file": "SW4DX_ARFix.ini",
@@ -1612,8 +1879,8 @@
       "executable_alternatives": ["KOFXV_Steam.exe"],
       "source": {
         "kind": "archive",
-        "path": "THE KING OF FIGHTERS XV/THE-KING-OF-FIGHTERS-XV-v1.0.0.zip",
-        "sha256": "b712941878a759440d708cb430021537e1fd362e424fd6d0df8ac6fac5e46393",
+        "path": "THE KING OF FIGHTERS XV/THE-KING-OF-FIGHTERS-XV-v1.1.0.zip",
+        "sha256": "6b8eef1d580268bed8ac8bcf473cf8c200867b98d96db056434481ba6e35d1d7",
         "destination": "KOFXV/Binaries/Win64"
       },
       "files": ["KOFXV/Binaries/Win64/dxgi.dll", "KOFXV/Binaries/Win64/KOFXV_ARFix.asi", "KOFXV/Binaries/Win64/KOFXV_ARFix.ini"],
@@ -1629,20 +1896,12 @@
       "executable": "WO3U.exe",
       "source": {
         "kind": "archive",
-        "path": "Warriors Orochi 3 Ultimate/Warriors-Orochi-3-Ultimate-v1.2.0.zip",
-        "sha256": "922b49e8df20c24d1a7985112c1dd938ea3af88f7621b171bc74092594328541"
+        "path": "Warriors Orochi 3 Ultimate/Warriors-Orochi-3-Ultimate-v1.5.1.zip",
+        "sha256": "31bbe662668fbe7c3c7ae663fa5f6a6b76e4293beeeb32a70ef68b2753502a31"
       },
-      "files": [
-        "dinput8.dll",
-        "WO3U_ARFix.asi",
-        "WO3U_ARFix.ini",
-        "dxgi.asi",
-        "mod_loader_config.ini",
-        "mods/fix/enable.txt",
-        "mods/fix.dll"
-      ],
+      "files": ["dinput8.dll", "WO3U_ARFix.asi", "WO3U_ARFix.ini"],
       "ini_file": "WO3U_ARFix.ini",
-      "ini_resolution": [{"section": "AspectRatio", "width": "AspectWidth", "height": "AspectHeight", "kind": "ratio"}],
+      "ini_resolution": [{"section": "Custom Resolution", "width": "Width", "height": "Height", "kind": "pixels"}],
       "wine_dll_overrides": ["dinput8=n,b"]
     },
     {

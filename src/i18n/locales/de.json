@@ -39,9 +39,9 @@
   "Applied {count} mod files": "{count} Mod-Dateien angewendet",
   "* Incomplete — {present}/{total} mod files present": "* Unvollständig — {present}/{total} Mod-Dateien vorhanden",
   "Not applied — no mod files present": "Nicht angewendet — keine Mod-Dateien vorhanden",
-  "Offline": "Offline",
+  "Offline": "Nur offline",
   "Custom": "Eigene",
-  "New": "Neu",
+  "New": "Update",
   "Folder": "Ordner",
   "Back to games": "Zurück zu den Spielen",
   "Loading ReadMe...": "Liesmich wird geladen...",
@@ -94,7 +94,7 @@
   "Choice cleared; scan again: {error}": "Auswahl aufgehoben; erneut scannen: {error}",
   "Could not clear game choice": "Spielauswahl konnte nicht aufgehoben werden",
   "Scanning Steam libraries...": "Steam-Bibliotheken werden gescannt...",
-  "Scan for supported games": "Nach unterstützten Spielen suchen",
+  "Scan for supported games": "Nach unterstützten Spielen scannen",
   "Found {count} supported games.": "{count} unterstützte Spiele gefunden.",
   "Last scanned {time}.": "Zuletzt gescannt {time}.",
   "Steam libraries have not been scanned.": "Die Steam-Bibliotheken wurden noch nicht gescannt.",
@@ -289,5 +289,8 @@
   "Update all mods ({count})": "Alle Mods aktualisieren ({count})",
   "Apply all mods ({count})": "Alle Mods anwenden ({count})",
   "Apply {apply} and update {update} mods": "{apply} Mods anwenden und {update} aktualisieren",
-  "Apply mods to these games ({count})?": "Mods auf diese Spiele anwenden ({count})?"
+  "Apply mods to these games ({count})?": "Mods auf diese Spiele anwenden ({count})?",
+  "{emulator} runs this game at {resolution}, not this screen's shape. Open the game's settings in {emulator} and pick a resolution under “This screen's shape”.": "{emulator} führt dieses Spiel mit {resolution} aus, nicht im Format dieses Bildschirms. Öffne die Spieleinstellungen in {emulator} und wähle eine Auflösung unter “This screen's shape”.",
+  "Fix controllers in SDL games": "Controller in SDL-Spielen reparieren",
+  "For games such as Hades that see no controller in {app}. Adds one line to {app}'s settings for all games; turn it off to remove it.": "Für Spiele wie Hades, die in {app} keinen Controller erkennen. Fügt {app}s Einstellungen eine Zeile für alle Spiele hinzu; ausschalten entfernt sie."
 }
