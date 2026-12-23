@@ -1,5 +1,6 @@
 import { setModApplied } from "./callables";
-import { errorText } from "./formatters";
+import { errorText, LaunchCancelled } from "./formatters";
+import { launchWrapper } from "./launchWrapper";
 import {
   confirmFileReplacement,
   confirmModifiedIniRemoval,
@@ -10,6 +11,7 @@ import {
   applyLaunchOptions,
   type LaunchOptionsPlan,
   prepareLaunchOptions,
+  prepareLaunchRemoval,
   readCurrentLaunchOptions,
   removeLaunchOptions,
 } from "../launch_options/steamLaunchOptions";
@@ -17,7 +19,9 @@ import { t } from "../i18n";
 
 /** The launch option a user sets by hand when the plugin cannot write it. */
 export const requiredLaunchOption = (game: SupportedGame) =>
-  `WINEDLLOVERRIDES="${game.wine_dll_overrides.join(";")}" %command%`;
+  game.launch_wrapper
+    ? `${launchWrapper(game.launch_wrapper)} %command%`
+    : `WINEDLLOVERRIDES="${game.wine_dll_overrides.join(";")}" %command%`;
 
 const notInSteam = () =>
   t("This game was found in a game folder, not in Steam, so its launch options are not set automatically. Set this launch option wherever you start the game (for example, after adding it to Steam as a non-Steam game).");
@@ -28,47 +32,73 @@ export const withRefreshError = (message: string, refreshError: string | null) =
 async function currentLaunchOptions(game: SupportedGame): Promise<{ value: string; note: string }> {
   if (isFolderGame(game)) return { value: "", note: "" };
   try {
-    return { value: await readCurrentLaunchOptions(Number(game.steam_app_id)), note: "" };
+    return { value: await readCurrentLaunchOptions(Number(game.steam_app_id), game.game_path ?? ""), note: "" };
   } catch (error) {
     return { value: "", note: `\n\n${t("Steam's current launch options could not be read: {error}", { error: errorText(error) })}` };
   }
 }
 
+export type LaunchPlan = { plan: LaunchOptionsPlan | null; notice: string; cancelled?: boolean };
+
 /** Plan the WINEDLLOVERRIDES change before any file is touched; a notice means it must be set by hand. */
-export async function planLaunchOptions(
-  game: SupportedGame,
-): Promise<{ plan: LaunchOptionsPlan | null; notice: string }> {
+export async function planLaunchOptions(game: SupportedGame): Promise<LaunchPlan> {
   if (isFolderGame(game)) return { plan: null, notice: notInSteam() };
   try {
-    const plan = await prepareLaunchOptions(Number(game.steam_app_id), game.mod_id, game.wine_dll_overrides);
+    const plan = await prepareLaunchOptions(
+      Number(game.steam_app_id), game.mod_id, game.wine_dll_overrides, game.launch_wrapper ?? "", game.game_path ?? "",
+    );
     if (plan && !plan.canWrite && plan.proposedOptions !== plan.currentOptions) {
       return { plan: null, notice: t("Steam's launch-options write API is unavailable. Mod files will still be applied.") };
     }
     return { plan, notice: "" };
   } catch (error) {
+    if (error instanceof LaunchCancelled) return { plan: null, notice: "", cancelled: true };
     return { plan: null, notice: errorText(error) };
   }
 }
 
+export async function confirmModRemoval(game: SupportedGame): Promise<{ quitSteam: boolean } | null> {
+  if (isFolderGame(game)) return { quitSteam: false };
+  try {
+    return await prepareLaunchRemoval(Number(game.steam_app_id), game.mod_id, game.game_path ?? "");
+  } catch {
+    return { quitSteam: false };
+  }
+}
+
 /** Write the planned launch options; returns the notice to show when they must be set by hand. */
-export async function setPlannedLaunchOptions(
-  game: SupportedGame,
-  launch: { plan: LaunchOptionsPlan | null; notice: string },
-): Promise<string> {
+export async function setPlannedLaunchOptions(game: SupportedGame, launch: LaunchPlan): Promise<string> {
   if (!launch.plan) return launch.notice;
   try {
-    await applyLaunchOptions(launch.plan, game.wine_dll_overrides);
+    await applyLaunchOptions(launch.plan, game.wine_dll_overrides, game.launch_wrapper ?? "");
     return launch.notice;
   } catch (error) {
     return t("Steam launch options could not be updated: {error}. Mod files were still applied.", { error: errorText(error) });
   }
 }
 
+let modFileChanges = 0;
+
+/** True while a mod's files are applied or removed: the automatic catalog refresh and scan wait for the next open. */
+export const modFilesChanging = () => modFileChanges > 0;
+
 /**
  * Apply or remove a mod's files. Existing files that differ are confirmed with the user and the
  * call is repeated with the answer. Throws when the backend reports an error.
  */
 export async function setModFiles(
+  game: SupportedGame & { game_path: string },
+  applied: boolean,
+): Promise<{ warning?: string; conflicts: string[]; iniWarning: string }> {
+  modFileChanges += 1;
+  try {
+    return await changeModFiles(game, applied);
+  } finally {
+    modFileChanges -= 1;
+  }
+}
+
+async function changeModFiles(
   game: SupportedGame & { game_path: string },
   applied: boolean,
 ): Promise<{ warning?: string; conflicts: string[]; iniWarning: string }> {
@@ -84,7 +114,7 @@ export async function setModFiles(
       )
     : await setModApplied(
         game.mod_id, game.game_path, false, null,
-        await confirmModifiedIniRemoval(gameName(game), result.conflicting_files[0]),
+        await confirmModifiedIniRemoval(gameName(game), result.conflicting_files, result.ini_changes ?? []),
       );
   return {
     conflicts: retry.conflicting_files,
@@ -109,6 +139,7 @@ export async function showRemovalFailure(game: SupportedGame, error: unknown, re
 export async function removeModLaunchOptions(
   game: SupportedGame,
   refresh: () => Promise<string | null>,
+  quitSteam = false,
 ): Promise<string | null> {
   if (isFolderGame(game)) {
     const refreshError = await refresh();
@@ -120,7 +151,7 @@ export async function removeModLaunchOptions(
     return refreshError;
   }
   try {
-    const removal = await removeLaunchOptions(Number(game.steam_app_id), game.mod_id);
+    const removal = await removeLaunchOptions(Number(game.steam_app_id), game.mod_id, game.game_path ?? "", quitSteam);
     const refreshError = await refresh();
     if (!removal.hadRecord) {
       showLaunchOptionsInfo(t("Mod files deleted successfully"), "", [
@@ -130,8 +161,8 @@ export async function removeModLaunchOptions(
       showLaunchOptionsInfo(
         t("Mod files removed"),
         removal.changed
-          ? t("Removed {mod} files and the plugin-owned override group(s). Other current launch-option arguments were preserved.", { mod: game.mod_name })
-          : t("Removed {mod} files. None of the recorded plugin-owned override groups were present, so Steam launch options were left unchanged.", { mod: game.mod_name }),
+          ? t("Removed {mod} files and the launch-option settings the plugin added. Other launch-option arguments were kept.", { mod: game.mod_name })
+          : t("Removed {mod} files. The launch-option settings the plugin added were no longer there, so Steam launch options were left unchanged.", { mod: game.mod_name }),
         [
           { label: t("Current launch options before unApply"), value: removal.currentOptions },
           { label: t("Launch options after unApply"), value: removal.updatedOptions },
@@ -145,7 +176,8 @@ export async function removeModLaunchOptions(
     showLaunchOptionsInfo(
       t("Launch options removal failed"),
       withRefreshError(
-        t("{mod} files were removed, but Steam's launch options could not be updated: {error}", { mod: game.mod_name, error: errorText(error) }) + current.note,
+        t("{mod} files were removed, but Steam's launch options could not be updated: {error}", { mod: game.mod_name, error: errorText(error) }) + current.note
+          + (game.launch_wrapper ? `\n\n${t("If you set {option} where you start {game}, you can remove it now.", { option: requiredLaunchOption(game), game: gameName(game) })}` : ""),
         refreshError,
       ),
       [{ label: t("Current Steam launch options"), value: current.value }],
