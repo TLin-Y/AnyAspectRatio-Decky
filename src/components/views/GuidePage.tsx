@@ -1,4 +1,8 @@
+import { PanelSectionRow } from "@decky/ui";
+import { useState } from "react";
 import ReactMarkdown from "react-markdown";
+import { ScrollText } from "./ScrollText";
+import { Button, ButtonRow, Name, Section, SmallButton, SubPage } from "./ui";
 import { t } from "../../i18n";
 import { DESKTOP_ACTIONS } from "../../services/platform";
 import {
@@ -6,7 +10,7 @@ import {
 } from "./guideImages";
 
 type Block = { heading: string; text?: string[]; code?: string; image?: string };
-export type Guide = { id: string; title: string; blocks: Block[] };
+type Guide = { id: string; title: string; blocks: Block[] };
 
 const LAUNCH_OPTION = 'WINEDLLOVERRIDES="dinput8=n,b" %command%';
 
@@ -28,11 +32,11 @@ const shared = (screens: Screens): Block[] => [
   },
   {
     heading: t("Turn a mod off"),
-    text: [t("Turn **Apply** off. The mod files and anything AnyAspectRatio set are removed, and the game is back to how it was.")],
+    text: [t("Turn the switch off. The mod files and anything AnyAspectRatio set are removed, and the game is back to how it was.")],
   },
   {
     heading: t("Leave some games alone"),
-    text: [t("Press **Excluded games** and switch on the games AnyAspectRatio should never touch. Mods for games with online play start excluded; switch them off there to use them offline.")],
+    text: [t("Press **Settings > Excluded games > Choose games** and switch on the games AnyAspectRatio should never touch. Mods for games with online play start excluded. Switch them off there to use them offline.")],
     image: screens.excluded,
   },
   {
@@ -43,12 +47,12 @@ const shared = (screens: Screens): Block[] => [
 
 const deckyGuide = (): Guide => ({
   id: "decky",
-  title: t("Steam Deck plugin"),
+  title: "Steam Deck",
   blocks: [
     {
       heading: t("Turn on a mod"),
       text: [
-        t("Turn on **Apply** for a game on the **Games** tab. AnyAspectRatio copies the mod files and sets the launch option in Steam."),
+        t("Turn on the switch next to a game on the **Games** tab. AnyAspectRatio copies the mod files and sets the launch option in Steam."),
         t("Start the game and set its resolution to your screen's (1280x800 on the Steam Deck)."),
       ],
     },
@@ -67,8 +71,8 @@ const desktopGuide = (): Guide => ({
     {
       heading: t("Turn on a mod"),
       text: [
-        t("Turn on **Apply** for a game on the **Games** tab, then start the game and set its resolution to your screen's."),
-        t("**Linux:** start each game once in Steam before turning on **Apply**."),
+        t("Turn on the switch next to a game on the **Games** tab, then start the game and set its resolution to your screen's."),
+        t("**Linux:** start each game once in Steam before turning on its switch."),
         t("**Mac:** games in CrossOver, CrossOver Preview, Whisky or Steam with NotProton all work."),
         t("**Native Linux and Mac games:** the app adds their launch option in Steam. That needs Steam closed, so the app asks first."),
       ],
@@ -95,11 +99,11 @@ const manualGuide = (): Guide => ({
     },
     {
       heading: t("3. Copy the mod files"),
-      text: [t("Extract all files from the zip into that folder, right next to the game's `.exe`. If a mod uses a subfolder, its ReadMe says so.")],
+      text: [t("Extract all files from the zip into that folder, right next to the game's `.exe`. If a mod uses a subfolder, its Readme says so.")],
     },
     {
       heading: t("4. Steam Deck and Linux only"),
-      text: [t("Open the game's **Properties > General > Launch Options** and paste the line from the mod's ReadMe. For most mods it is:")],
+      text: [t("Open the game's **Properties > General > Launch Options** and paste the line from the mod's Readme. For most mods it is:")],
       code: LAUNCH_OPTION,
     },
     {
@@ -132,7 +136,7 @@ const androidGuide = (): Guide => ({
     },
     {
       heading: t("3. Add one environment variable"),
-      text: [t("Under **Environment Variables**, add **WINEDLLOVERRIDES** with the value from the mod's ReadMe. For most mods it is:")],
+      text: [t("Under **Environment Variables**, add **WINEDLLOVERRIDES** with the value from the mod's Readme. For most mods it is:")],
       code: "dinput8=n,b",
       image: ANDROID_ENVIRONMENT,
     },
@@ -151,21 +155,43 @@ const androidGuide = (): Guide => ({
 });
 
 /** The guides for the tool in use: the Decky plugin, or the desktop app. */
-export const guides = (): Guide[] =>
+const guides = (): Guide[] =>
   DESKTOP_ACTIONS ? [desktopGuide(), manualGuide()] : [deckyGuide(), manualGuide(), androidGuide()];
 
-export function GuideView({ guide }: { guide: Guide }) {
+function GuideView({ guide }: { guide: Guide }) {
   return (
-    <div className="aar-scroll-pane aar-readme" style={{ overflowWrap: "anywhere", width: "100%" }}>
-      <strong>{guide.title}</strong>
+    <div className="aar-scroll-pane aar-readme">
       {guide.blocks.map((block) => (
         <div key={block.heading} style={{ marginTop: "0.8em" }}>
-          <div style={{ fontWeight: "bold" }}>{block.heading}</div>
+          <Name title>{block.heading}</Name>
           {block.text?.map((paragraph) => <ReactMarkdown key={paragraph}>{paragraph}</ReactMarkdown>)}
           {block.code && <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}><code>{block.code}</code></pre>}
           {block.image && <img src={block.image} alt={block.heading} style={{ maxWidth: "100%", height: "auto" }} />}
         </div>
       ))}
     </div>
+  );
+}
+
+/** A button for each guide, the one for this device first and open. */
+export function GuidePage({ onBack }: { onBack: () => void }) {
+  const all = guides();
+  const [id, setId] = useState(all[0].id);
+  return (
+    <SubPage onBack={onBack}>
+      <Section>
+        <PanelSectionRow><Button onClick={onBack}>{t("Back")}</Button></PanelSectionRow>
+        <PanelSectionRow>
+          <ButtonRow>
+            {all.map((guide) => (
+              <SmallButton key={guide.id} selected={guide.id === id} onClick={() => setId(guide.id)}>{guide.title}</SmallButton>
+            ))}
+          </ButtonRow>
+        </PanelSectionRow>
+        <PanelSectionRow>
+          {all.filter((guide) => guide.id === id).map((guide) => <ScrollText key={guide.id}><GuideView guide={guide} /></ScrollText>)}
+        </PanelSectionRow>
+      </Section>
+    </SubPage>
   );
 }

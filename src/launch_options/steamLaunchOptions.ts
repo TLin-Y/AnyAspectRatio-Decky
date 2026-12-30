@@ -259,8 +259,22 @@ function mergeWrapper(options: string, wrapper: string): MergeResult {
   return { options: serialize(tokens), addedGroups: [], createdAssignment: false, commandTokenAdded, addedWrapper: wrapper };
 }
 
-function merge(options: string, requiredGroups: string[], wrapper: string, previousWrapper: string): MergeResult {
-  const base = previousWrapper && previousWrapper !== wrapper ? dropWrapper(options, previousWrapper) : options;
+/** The overrides an older version of the mod added and this one does not need, for example dinput8 after a move to winmm. */
+function staleGroups(record: InjectionRecord | undefined, requiredGroups: string[]): string[] {
+  const needed = getOverrideRules(requiredGroups);
+  return (record?.addedGroups ?? []).filter((group) => !parseOverrideRule(group)?.[0].some((dll) => needed.has(dll)));
+}
+
+/** The options without what only an older version of the mod needed. */
+function withoutStale(options: string, record: InjectionRecord | undefined, requiredGroups: string[]): string {
+  const addedGroups = staleGroups(record, requiredGroups);
+  if (!record || !addedGroups.length) return options;
+  return removeOwnedOverrides(options, { ...record, addedGroups, addedWrapper: undefined, commandTokenAdded: false }).options;
+}
+
+function merge(currentOptions: string, requiredGroups: string[], wrapper: string, record: InjectionRecord | undefined): MergeResult {
+  const options = withoutStale(currentOptions, record, requiredGroups);
+  const base = record?.addedWrapper && record.addedWrapper !== wrapper ? dropWrapper(options, record.addedWrapper) : options;
   return wrapper ? mergeWrapper(base, wrapper) : { ...mergeOverrides(base, requiredGroups), addedWrapper: "" };
 }
 
@@ -405,9 +419,9 @@ export async function prepareLaunchOptions(
   wrapper = "",
   _gamePath = "",
 ): Promise<LaunchOptionsPlan> {
-  const previousWrapper = readState().records[stateKey(appId, modId)]?.addedWrapper ?? "";
+  const record = readState().records[stateKey(appId, modId)];
   const currentOptions = await readCurrentLaunchOptions(appId);
-  const merged = merge(currentOptions, requiredGroups, wrapper, previousWrapper);
+  const merged = merge(currentOptions, requiredGroups, wrapper, record);
   return {
     appId,
     modId,
@@ -431,9 +445,10 @@ export async function applyLaunchOptions(
   const state = readState();
   const key = stateKey(plan.appId, plan.modId);
   const existing = state.records[key];
-  const merged = merge(currentOptions, requiredGroups, wrapper, existing?.addedWrapper ?? "");
+  const merged = merge(currentOptions, requiredGroups, wrapper, existing);
+  const stale = staleGroups(existing, requiredGroups);
   const addedGroups = [
-    ...new Set([...(existing?.addedGroups ?? []), ...merged.addedGroups]),
+    ...new Set([...(existing?.addedGroups ?? []).filter((group) => !stale.includes(group)), ...merged.addedGroups]),
   ];
   const addedWrapper = merged.addedWrapper || (wrapper && existing?.addedWrapper === wrapper ? wrapper : "");
 

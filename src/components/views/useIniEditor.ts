@@ -1,13 +1,12 @@
 import { useRef, useState } from "react";
 import { getModIni, saveModIni } from "../../services/callables";
 import { errorText } from "../../services/formatters";
-import type { SupportedGame } from "../../services/types";
+import { gameKey, type SupportedGame } from "../../services/types";
 import { t } from "../../i18n";
 
 type Options = {
-  /** The game whose INI is open, and its key; re-read on every render. */
+  /** The game whose INI is open; re-read on every render. */
   game: SupportedGame | undefined;
-  gameKey: (game: SupportedGame) => string;
   /** Shared detail-view request counter: a newer request cancels pending results. */
   requestId: { current: number };
   notifyError: (title: string, message: string) => void;
@@ -15,7 +14,7 @@ type Options = {
 };
 
 /** Steam OS touchscreen input is buggy (focus issue), so this is as dialog button for editing. */
-export function useIniEditor({ game, gameKey, requestId, notifyError, refresh }: Options) {
+export function useIniEditor({ game, requestId, notifyError, refresh }: Options) {
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [lines, setLines] = useState<string[]>([]);
   const [exists, setExists] = useState(false);

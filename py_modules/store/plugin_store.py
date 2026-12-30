@@ -1,4 +1,6 @@
 import os
+import threading
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, fields, replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -95,6 +97,10 @@ def utc_now() -> str:
     return datetime.now(UTC).replace(microsecond=0).isoformat()
 
 
+# Per game folder and mod: the files Apply installed there (see installer/leftovers.py).
+InstalledFiles = dict[str, dict[str, dict[str, dict[str, str]]]]
+
+
 class PluginStore:
     """Persistent plugin data: settings, cached catalog, cached archives, scan results, logs."""
 
@@ -110,9 +116,11 @@ class PluginStore:
         self.local_index_path = self.cache_dir / "local_archives.json"
         self.last_scan_path = self.cache_dir / "last_scan.json"
         self.applied_hashes_path = self.data_dir / "applied_hashes.json"
+        self.installed_files_path = self.data_dir / "installed_files.json"
         self.matched_games_path = self.data_dir / "matched_games.json"
         self.log_dir = data_dir / "logs"
         self.log_path = self.log_dir / "plugin.log"
+        self._settings_lock = threading.Lock()
 
     def ensure_directories(self) -> None:
         for directory in (self.cache_dir, self.archive_cache_dir, self.log_dir):
@@ -150,6 +158,15 @@ class PluginStore:
     def save_settings(self, settings: Settings) -> None:
         text_files.write_json_atomic(self.settings_path, asdict(settings))
 
+    def update_settings(self, change: Callable[[Settings], Settings]) -> Settings:
+        """Apply change to the saved settings in one step, so changes made at the same time are all kept."""
+        with self._settings_lock:
+            current = self.load_settings()
+            changed = change(current)
+            if changed != current:
+                self.save_settings(changed)
+            return changed
+
     def load_applied_hashes(self) -> dict[str, dict[str, str]]:
         if not self.applied_hashes_path.exists():
             return {}
@@ -182,6 +199,23 @@ class PluginStore:
         else:
             return
         text_files.write_json_atomic(self.applied_hashes_path, hashes)
+
+    def load_installed_files(self) -> InstalledFiles:
+        """A damaged list counts as empty: the next Apply writes a new one."""
+        document = read_json(self.installed_files_path)
+        try:
+            items = [item for mods in document.values() for installed in mods.values() for item in installed.values()]
+            valid = all(Validator.Hash.sha256(item["sha256"]) and isinstance(item.get("backup", ""), str) for item in items)
+        except (AttributeError, KeyError, TypeError):
+            return {}
+        return document if valid else {}
+
+    def set_installed_files(self, game_path: str, mods: dict[str, dict[str, dict[str, str]]]) -> None:
+        document = self.load_installed_files()
+        document[game_path] = mods
+        if not mods:
+            del document[game_path]
+        text_files.write_json_atomic(self.installed_files_path, document)
 
     def load_matched_games(self) -> dict[str, dict[str, str]]:
         if not self.matched_games_path.exists():

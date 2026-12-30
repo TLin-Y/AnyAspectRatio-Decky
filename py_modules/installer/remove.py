@@ -53,7 +53,7 @@ def remove_mod_files(
     ini_resolution: tuple[int, int] | None = None,
 ) -> list[str]:
     if mod.manual:
-        raise PluginError(f"Mod {mod.mod_id} must be installed manually; follow its ReadMe")
+        raise PluginError(f"Mod {mod.mod_id} must be installed manually; follow its Readme")
     game_root = game_folder.root(game_path)
     file_backups = backups.resolve_files(mod, game_root)
     backups.check_before_remove(file_backups)

@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field, replace
@@ -57,6 +58,10 @@ class SupportedGame:
     excluded: bool = False
     # When the game was installed or last updated (Unix seconds); the list shows the newest first.
     installed_at: int = 0
+    mod_version: str = ""
+    mod_authors: tuple[str, ...] = ()
+    # Empty when unknown: the plugin only knows the version it installed itself.
+    installed_version: str = ""
 
     @property
     def needs_windows_build(self) -> bool:
@@ -222,6 +227,8 @@ def _build_game(
         ),
         launch_wrapper=launch_wrapper,
         installed_at=_installed_at(found_executable, app, game_path),
+        mod_version=mod.version,
+        mod_authors=mod.authors,
     )
 
 
@@ -240,9 +247,29 @@ def _for_native_build(mod: ModDefinition, app: InstalledApp, file_cache: dict[Pa
     return app, (Path(app.game_path) / build.launch_wrapper).as_posix()
 
 
+# Names many games use for their exe: finding one says nothing about which game it is.
+_GENERIC_EXECUTABLES = frozenset(
+    f"{name}.exe" for name in ("app", "game", "launch", "launcher", "main", "start", "start_protected_game", "startup")
+)
+
+
+def _base_name(path: str) -> str:
+    return Path(path).name.casefold()
+
+
+def _letters(text: str) -> str:
+    return "".join(letter for letter in text.casefold() if letter.isalnum())
+
+
+def _initials(title: str) -> str:
+    """"Dead or Alive 5 Last Round" -> "doa5lr"."""
+    return "".join(word if word.isdigit() else word[0] for word in re.findall(r"\w+", title.casefold()))
+
+
 @dataclass
 class _ExecutableIndex:
     owners: dict[str, set[str]] = field(default_factory=dict)
+    file_owners: dict[str, set[str]] = field(default_factory=dict)
     by_name: dict[str, list[tuple[ModDefinition, str]]] = field(default_factory=dict)
     by_root: dict[str, list[tuple[ModDefinition, str]]] = field(default_factory=dict)
 
@@ -256,7 +283,45 @@ class _ExecutableIndex:
                 index.owners.setdefault(name, set()).add(mod.mod_id)
                 index.by_name.setdefault(name, []).append((mod, executable))
                 index.by_root.setdefault(os.path.normcase(path.parts[0]), []).append((mod, executable))
+            for file in mod.files:
+                index.file_owners.setdefault(_base_name(file), set()).add(mod.mod_id)
         return index
+
+    def _proven(self, mod: ModDefinition, root: Path, file_cache: dict[Path, bool]) -> bool:
+        """The folder holds an exe only this mod's game has, or a file only this mod installs (not its INI, which Remove may keep)."""
+        telling = [
+            path for path in _executable_paths(mod)
+            if len(self.owners[_base_name(path)]) == 1 and _base_name(path) not in _GENERIC_EXECUTABLES
+        ] + [
+            path for path in mod.files if path != mod.ini_file and len(self.file_owners[_base_name(path)]) == 1
+        ]
+        return any(_is_file(root / path, file_cache) for path in telling)
+
+    def credible(
+        self, found: list[tuple[ModDefinition, Path]], names: tuple[str, ...], file_cache: dict[Path, bool], user_named: bool,
+    ) -> list[tuple[ModDefinition, Path]]:
+        """Of the mods whose exe name was found: the proven ones, else those the game's name fits best, else none.
+
+        Zero Escape's Launcher.exe is not Resident Evil 5's. Steam names a demo or an edition after the whole title;
+        a folder or a shortcut may have a shorter name, or the initials.
+        """
+        if proven := [(mod, root) for mod, root in found if self._proven(mod, root, file_cache)]:
+            return proven
+
+        def fit(mod: ModDefinition) -> int:
+            title = mod.name.rsplit(" - ", 1)[0]
+            titles = {_letters(title), _letters(mod.install_dir)} - {""}
+            given = {_letters(name) for name in names}
+            return max((
+                min(len(full), len(name)) for full in titles for name in given
+                if full in name
+                or (user_named and len(name) >= 3 and _initials(title).startswith(name))
+                or (user_named and len(name) >= 4 and full.startswith(name))
+            ), default=0)
+
+        fits = [(fit(mod), mod, root) for mod, root in found]
+        best = max((score for score, _, _ in fits), default=0)
+        return [(mod, root) for score, mod, root in fits if score == best > 0]
 
 
 def _owns_folder(mod: ModDefinition, root: Path, relative: str, file_cache: dict[Path, bool]) -> bool:
@@ -267,15 +332,16 @@ def _owns_folder(mod: ModDefinition, root: Path, relative: str, file_cache: dict
 # Fallback matching, by .exe name
 def _match_by_executable(
     app: InstalledApp,
-    catalog: tuple[ModDefinition, ...],
     index: _ExecutableIndex,
     file_cache: dict[Path, bool],
     warnings: list[str],
     allowed: set[str] | None = None,
-) -> list[tuple[ModDefinition, bool]]:
+    user_named: bool = False,
+) -> list[ModDefinition]:
+    """The mods whose exe is in the folder. `allowed` holds the mods of a known Steam app: its id already proves the game."""
     if app.game_path is None:
         return []
-    
+
     root = Path(app.game_path)
     try:
         with os.scandir(root) as entries:
@@ -286,25 +352,20 @@ def _match_by_executable(
     except OSError as error:
         warnings.append(f"Could not scan game directory {root}: {error}")
         return []
-    
+
     probes: dict[Path, bool] = {}
-    matched_ids: set[str] = set()
-    matching_names: set[str] = set()
+    found: dict[str, ModDefinition] = {}
     for root_name in root_entries:
         for mod, path in index.by_root[root_name]:
-            if _is_file(root / path, probes) and _owns_folder(mod, root, path, probes):
-                matched_ids.add(mod.mod_id)
-                matching_names.add(Path(path).name.casefold())
-    if not matched_ids:
-        return []
-    
+            if (allowed is None or mod.mod_id in allowed) and _is_file(root / path, probes) and _owns_folder(mod, root, path, probes):
+                found[mod.mod_id] = mod
+    if allowed is None:
+        pairs = index.credible([(mod, root) for mod in found.values()], (app.name, app.install_dir), probes, user_named)
+        if found and not pairs:
+            log.info("%s: its .exe name is shared by several games, and nothing else fits a mod", app.name)
+        found = {mod.mod_id: mod for mod, _ in pairs}
     file_cache.update((path, True) for path, exists in probes.items() if exists)
-    ambiguous = len(matched_ids) > 1 or any(len(index.owners[name]) > 1 for name in matching_names)
-
-    return [
-        (mod, ambiguous) for mod in catalog
-        if mod.mod_id in matched_ids and (allowed is None or mod.mod_id in allowed)
-    ]
+    return sorted(found.values(), key=lambda mod: mod.mod_id)
 
 
 def _shortcut_roots(
@@ -354,7 +415,6 @@ def _layout_warnings(
 class _GameMatcher:
     """Collects the supported games of single iteration. (light weight)"""
 
-    catalog: tuple[ModDefinition, ...]
     index: _ExecutableIndex
     warnings: list[str]
     games: list[SupportedGame] = field(default_factory=list)
@@ -382,8 +442,8 @@ class _GameMatcher:
             )
         if mismatched or not app_mods:
             allowed = {mod.mod_id for mod in mismatched} if mismatched else None
-            found = _match_by_executable(app, self.catalog, self.index, self.file_cache, self.warnings, allowed)
-            matched += [(mod, True, ambiguous) for mod, ambiguous in found]
+            found = _match_by_executable(app, self.index, self.file_cache, self.warnings, allowed)
+            matched += [(mod, True, allowed is None and len(found) > 1) for mod in found]
 
         for mod, by_executable, ambiguous in matched:
             self.add_game(mod, app, by_executable, f"{app.app_id}:{app.game_path}" if ambiguous else None)
@@ -399,7 +459,10 @@ class _GameMatcher:
             return
 
         roots = _shortcut_roots(executable, candidates, self.file_cache)
-        ambiguous = len(self.index.owners[name]) > 1 or len(roots) > 1
+        roots = self.index.credible(
+            roots, (shortcut.name, *(root.name for _, root in roots)), self.file_cache, user_named=True,
+        )
+        ambiguous = len(roots) > 1
         for mod, root in roots:
             game = replace(shortcut, game_path=str(root))
             if (game.game_path, mod.mod_id) not in self.known:
@@ -416,8 +479,9 @@ class _GameMatcher:
             return
         steam_folders.add(key)  # A folder reached twice (nested or repeated game folders) is matched once.
         app = InstalledApp(CUSTOM_APP_ID, folder.name, folder.name, str(folder.parent), str(folder))
-        for mod, ambiguous in _match_by_executable(app, self.catalog, self.index, self.file_cache, self.warnings):
-            self.add_game(mod, app, True, f"{CUSTOM_APP_ID}:{folder}" if ambiguous else None)
+        found = _match_by_executable(app, self.index, self.file_cache, self.warnings, user_named=True)
+        for mod in found:
+            self.add_game(mod, app, True, f"{CUSTOM_APP_ID}:{folder}" if len(found) > 1 else None)
 
 
 def _folder_key(folder: Path | str) -> str:
@@ -452,7 +516,7 @@ def match_supported_games(
     for mod in (*local_mods, *catalog):
         mods_by_app_id.setdefault(mod.steam_app_id, []).append(mod)
 
-    matcher = _GameMatcher(catalog, _ExecutableIndex.build(catalog), list(steam_scan.warnings))
+    matcher = _GameMatcher(_ExecutableIndex.build(catalog), list(steam_scan.warnings))
     for app in steam_scan.apps:
         log.info("Checking %s", app.name)
         matcher.match_app(app, mods_by_app_id.get(app.app_id, []))

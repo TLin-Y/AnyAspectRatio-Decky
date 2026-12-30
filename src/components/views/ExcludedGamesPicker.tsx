@@ -1,7 +1,9 @@
-import { ConfirmModal, ToggleField } from "@decky/ui";
+import { ConfirmModal, TextField, ToggleField } from "@decky/ui";
 import { useState } from "react";
 import { t } from "../../i18n";
+import { gameMatchesFilter } from "../../services/gameFilter";
 import { gameName, type SupportedGame } from "../../services/types";
+import { Info } from "./ui";
 
 export const exclusionKey = (game: SupportedGame) =>
   game.steam_app_id === "custom" ? `folder:${game.game_path ?? ""}` : `steam:${game.steam_app_id}`;
@@ -30,6 +32,8 @@ export function ExcludedGamesPicker({
     const names = rows.map(([, game]) => gameName(game));
     return new Set(names.filter((name, index) => names.indexOf(name) !== index));
   });
+  const [filter, setFilter] = useState("");
+  const shown = rows.filter(([, game]) => gameMatchesFilter(game, filter));
   const mark = (key: string, on: boolean) => setExcluded((current) => {
     const next = new Set(current);
     if (on) next.add(key);
@@ -45,11 +49,17 @@ export function ExcludedGamesPicker({
     <ConfirmModal
       bAlertDialog
       strTitle={t("Excluded games")}
-      strDescription={t("This plugin won't touch or apply mods for excluded games.")}
+      strDescription={<>
+        {t("This plugin won't touch or apply mods for excluded games.")}
+        {rows.some(([, game]) => game.offline_only) && ` ${t("Offline-only mods are excluded by default.")}`}
+      </>}
       strOKButtonText={t("Close")}
       closeModal={closeModal}
     >
-      {rows.map(([key, game]) => (
+      {/* Steam's keyboard works in a dialog, unlike in the panel, so the text is typed right here. */}
+      <TextField label={t("Filter games by name")} value={filter} onChange={(event) => setFilter(event.currentTarget.value)} />
+      {!shown.length && <Info role="status">{t("No games match \"{filter}\".", { filter: filter.trim() })}</Info>}
+      {shown.map(([key, game]) => (
         <ToggleField
           key={key}
           label={gameName(game)}

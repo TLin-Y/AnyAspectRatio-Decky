@@ -4,6 +4,7 @@ import { launchWrapper } from "./launchWrapper";
 import {
   confirmFileReplacement,
   confirmModifiedIniRemoval,
+  confirmUpdate,
   showLaunchOptionsInfo,
 } from "./modals";
 import { gameName, isFolderGame, type SupportedGame } from "./types";
@@ -77,6 +78,8 @@ export async function setPlannedLaunchOptions(game: SupportedGame, launch: Launc
   }
 }
 
+export type ModFilesOutcome = { warning?: string; cancelled?: boolean; conflicts: string[]; iniWarning: string };
+
 let modFileChanges = 0;
 
 /** True while a mod's files are applied or removed: the automatic catalog refresh and scan wait for the next open. */
@@ -89,7 +92,7 @@ export const modFilesChanging = () => modFileChanges > 0;
 export async function setModFiles(
   game: SupportedGame & { game_path: string },
   applied: boolean,
-): Promise<{ warning?: string; conflicts: string[]; iniWarning: string }> {
+): Promise<ModFilesOutcome> {
   modFileChanges += 1;
   try {
     return await changeModFiles(game, applied);
@@ -101,15 +104,18 @@ export async function setModFiles(
 async function changeModFiles(
   game: SupportedGame & { game_path: string },
   applied: boolean,
-): Promise<{ warning?: string; conflicts: string[]; iniWarning: string }> {
+): Promise<ModFilesOutcome> {
   const result = await setModApplied(game.mod_id, game.game_path, applied, null, null);
   if (result.warning) return { warning: result.warning, conflicts: [], iniWarning: "" };
   const iniWarning = result.ini_adjustment_warning ?? "";
   if (result.conflicting_files.length === 0) return { conflicts: [], iniWarning };
+  if (result.lost_settings && !await confirmUpdate(gameName(game), game.mod_version ?? "", result.lost_settings)) {
+    return { cancelled: true, conflicts: [], iniWarning };
+  }
   const retry = applied
     ? await setModApplied(
         game.mod_id, game.game_path, true,
-        await confirmFileReplacement(gameName(game), result.conflicting_files, game.backup_files ?? []),
+        !!result.lost_settings || await confirmFileReplacement(gameName(game), result.conflicting_files, game.backup_files ?? []),
         null,
       )
     : await setModApplied(
@@ -164,8 +170,8 @@ export async function removeModLaunchOptions(
           ? t("Removed {mod} files and the launch-option settings the plugin added. Other launch-option arguments were kept.", { mod: game.mod_name })
           : t("Removed {mod} files. The launch-option settings the plugin added were no longer there, so Steam launch options were left unchanged.", { mod: game.mod_name }),
         [
-          { label: t("Current launch options before unApply"), value: removal.currentOptions },
-          { label: t("Launch options after unApply"), value: removal.updatedOptions },
+          { label: t("Launch options before removing"), value: removal.currentOptions },
+          { label: t("Launch options after removing"), value: removal.updatedOptions },
         ],
       );
     }

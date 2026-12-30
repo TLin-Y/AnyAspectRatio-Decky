@@ -1,9 +1,10 @@
 import json
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path, PurePosixPath
-from typing import Annotated
+from typing import Annotated, Any
 
 from helper import errors
 from helper.errors import PluginError
@@ -56,7 +57,7 @@ class IniValueKind(StrEnum):
 
 PIXELS_STRING_KINDS = frozenset((IniValueKind.PIXELS_STRING, IniValueKind.PIXELS_STRING_AUTO))
 
-def _sorted_items(mapping: dict[str, str]) -> tuple[tuple[str, str], ...]:
+def _sorted_items(mapping: dict[str, Any]) -> tuple[tuple[str, Any], ...]:
     return tuple(sorted(mapping.items()))
 
 
@@ -144,6 +145,10 @@ class NativeBuild:
     mod_folder: RelativePathOrEmpty = ""
 
 
+# "Kingdom-Hearts-HD-2.8-v1.0.1.zip" is 1.0.1: the last number with dots. The author adds a letter at times (1.2.3b).
+_ZIP_VERSION = re.compile(r"(?<![0-9.])\d+(?:\.\d+){1,3}[a-z]?(?![0-9A-Za-z])")
+
+
 @dataclass(frozen=True, slots=True)
 class ModDefinition:
     mod_id: ModId = json_field("id")
@@ -168,6 +173,20 @@ class ModDefinition:
     mirror_destinations: tuple[RelativePath, ...] = ()
     linux: NativeBuild | None = None
     macos: NativeBuild | None = None
+    # What older versions installed and this one does not, with every checksum: written by scripts/retired_files.py.
+    retired_files: tuple[tuple[str, tuple[str, ...]], ...] = json_field(
+        default=(), wire=dict[RelativePath, tuple[Sha256, ...]], convert=_sorted_items,
+    )
+
+    @property
+    def authors(self) -> tuple[str, ...]:
+        return tuple(credit.name for credit in self.credits)
+
+    @property
+    def version(self) -> str:
+        """The version in the zip's name, such as 1.0.7; empty when the name has none."""
+        versions = _ZIP_VERSION.findall(PurePosixPath(self.source.path or "").name)
+        return versions[-1] if versions else ""
 
     @property
     def file_backups(self) -> tuple[ModBackup, ...]:
@@ -233,6 +252,8 @@ def _check_files(mod: ModDefinition) -> None:
         raise PluginError(f"files repeats {repeat}")
     if mod.ini_file is not None and mod.ini_file not in mod.files:
         raise PluginError("ini_file must be listed in files")
+    if used := _folded(mod.files) & _folded(path for path, _ in mod.retired_files):
+        raise PluginError(f"retired_files names {min(used)}, which is still in files")
 
 
 def _check_source(mod: ModDefinition) -> None:
@@ -415,7 +436,7 @@ def summarize_credits(
             "external": external(owned),
             "mod_count": len(owned),
             "mods": [
-                {"id": mod.mod_id, "name": mod.name, "applied": mod.mod_id in applied_mod_ids}
+                {"id": mod.mod_id, "name": mod.name, "version": mod.version, "applied": mod.mod_id in applied_mod_ids}
                 for mod in sorted(owned, key=lambda mod: (mod.mod_id not in applied_mod_ids, mod.name.lower()))
             ],
         }

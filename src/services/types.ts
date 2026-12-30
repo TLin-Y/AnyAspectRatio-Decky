@@ -1,3 +1,5 @@
+import { shownTitle } from "./gameTitle";
+
 export type SupportedGameReport = {
   steam_scan: {
     libraries_scanned: number;
@@ -39,9 +41,12 @@ export type SupportedGameReport = {
     launch_wrapper?: string;
     needs_first_start?: boolean;
     installed_at?: number;
+    mod_version?: string;
+    mod_authors?: string[];
+    /** Empty when the plugin did not install the files itself. */
+    installed_version?: string;
     excluded?: boolean;
   }[];
-  warnings: string[];
 };
 
 export type PluginSettingsValues = {
@@ -94,7 +99,7 @@ export type CreditsInfo = {
     support: { label: string; url: string }[];
     external?: boolean;
     mod_count: number;
-    mods: { id: string; name: string; applied: boolean }[];
+    mods: { id: string; name: string; version?: string; applied: boolean }[];
   }[];
   pack: { file_count: number; size_bytes: number };
 };
@@ -109,6 +114,15 @@ export type SupportedGame = SupportedGameReport["supported_games"][number];
 /** Games found in Settings > Game folders carry this in place of a Steam app id (CUSTOM_APP_ID in the scanner). */
 export const isFolderGame = (game: SupportedGame) => game.steam_app_id === "custom";
 
+/** The groups of the Games list, in their order there: first the mods that are not (completely) in their current version. Custom games were found by their .exe or in a game folder. */
+export const GAME_GROUPS = ["update", "steam", "custom"] as const;
+export type GameGroup = (typeof GAME_GROUPS)[number];
+export const gameGroup = (game: SupportedGame): GameGroup =>
+  !game.manual && (game.update_available || game.file_status === "partial") ? "update"
+    : game.matched_by_executable || isFolderGame(game) ? "custom" : "steam";
+
+export const modApplied = (game: SupportedGame) => game.file_status === "complete";
+
 /** Only the native Linux/macOS build is installed, which cannot load this Windows fix. */
 export const needsWindowsBuild = (game: SupportedGame) =>
   (game.native_build === "linux" || game.native_build === "macos") && !game.launch_wrapper;
@@ -116,6 +130,9 @@ export const needsWindowsBuild = (game: SupportedGame) =>
 /** Apply waits for something the user does outside this app first. */
 export const applyBlocked = (game: SupportedGame) => needsWindowsBuild(game) || !!game.needs_first_start;
 
-export const gameName = (game: SupportedGame) => game.steam_name || game.app_name;
+/** Tells two installs of one game apart. */
+export const gameKey = (game: SupportedGame) => `${game.steam_app_id}-${game.game_path}-${game.mod_id}`;
+
+export const gameName = (game: SupportedGame) => shownTitle(game.steam_name || game.app_name, game.mod_name);
 
 export type ModLogResult = { name: string; content: string; truncated: boolean } | { name: string; error: string };

@@ -18,3 +18,6 @@ export type DesktopActions = {
 export type ResolutionChoice = { label: string; width: number; height: number };
 
 export const DESKTOP_ACTIONS: DesktopActions | null = null;
+
+/** Windows runs the Windows version of every game, so "Proton only" says nothing there. */
+export const ON_WINDOWS = false;

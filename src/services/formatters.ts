@@ -1,10 +1,16 @@
 import type { updateDependencies } from "./callables";
 import { t } from "../i18n";
 
-/** Game titles on the Games tab and applied mods/authors on the Mods tab. */
+/** Applied mods: their count. */
 export const APPLIED_BLUE = "#64b5f6";
 /** A running mod change, and the game a dialog asks about. */
 export const HIGHLIGHT_YELLOW = "#ffd84d";
+/** A game or mod that is on: as bright as Steam's own text. */
+export const ON_WHITE = "#dcdedf";
+/** Details beside the main text. */
+export const MUTED_GRAY = "#8b929a";
+/** Something that can do harm, such as an online ban, and a game set up the wrong way. */
+export const ALERT_RED = "#ff4d4d";
 
 export function formatCatalogUpdate(result: Awaited<ReturnType<typeof updateDependencies>>): string {
   const summary = `${result.catalog_changed ? t("Catalog updated") : t("Catalog already up to date")}: ` +
@@ -44,11 +50,12 @@ export function formatRelativeTime(dateString: string): string {
   return t("{days}d ago", { days: diffDays });
 }
 
-export const MOD_LOG_BUTTON_STYLE = {
-  flex: "0 0 22%",
-  width: "22%",
-  minWidth: 0,
-  maxWidth: "25%",
-  padding: "0 4px",
-  height: "36px",
-};
+/** "/run/media/.../common/Hades": the drive and the folder tell two installs apart, the middle does not. */
+export function shortPath(path: string, most = 44): string {
+  if (path.length <= most) return path;
+  const separator = path.includes("\\") ? "\\" : "/";
+  const parts = path.split(separator);
+  const start = parts.slice(0, path.startsWith("/") ? 3 : 2).join(separator);
+  const end = parts.slice(-2).join(separator);
+  return parts.length > 5 ? `${start}${separator}\u2026${separator}${start.length + end.length < most ? end : parts[parts.length - 1]}` : path;
+}

@@ -1,7 +1,9 @@
-import { ButtonItem, DialogButton, PanelSection, PanelSectionRow } from "@decky/ui";
+import { PanelSectionRow } from "@decky/ui";
 import { openFilePicker } from "@decky/api";
 import type { FileSelectionType } from "@decky/api";
 import { addCustomGameDir, removeCustomGameDir } from "../../services/callables";
+import { Button, ItemRow, Section } from "./ui";
+import { shortPath } from "../../services/formatters";
 import { t } from "../../i18n";
 
 export function GameFoldersSection({
@@ -40,31 +42,15 @@ export function GameFoldersSection({
   };
 
   return (
-    <PanelSection title={t("Game folders")}>
-      <PanelSectionRow>
-        <div style={{ fontSize: "0.8em", opacity: 0.8 }}>
-          {t("For games outside Steam. Add a game's folder, or a folder that holds several games.")}
-        </div>
-      </PanelSectionRow>
+    <Section title={t("Game folders")} help={t("For games outside Steam. Add a game's folder, or a folder that holds several games.")}>
       {folders.map((folder) => (
-        <PanelSectionRow key={folder}>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", width: "100%" }}>
-            <div style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>{folder}</div>
-            <DialogButton
-              style={{ flex: "0 0 auto", width: "auto", minWidth: "80px", padding: "6px 12px" }}
-              disabled={disabled}
-              onClick={() => void remove(folder)}
-            >
-              {t("Remove")}
-            </DialogButton>
-          </div>
-        </PanelSectionRow>
+        <ItemRow key={folder} action={t("Remove")} disabled={disabled} onClick={() => void remove(folder)}>{shortPath(folder)}</ItemRow>
       ))}
       <PanelSectionRow>
-        <ButtonItem layout="below" disabled={disabled} onClick={() => void add()}>
+        <Button disabled={disabled} onClick={() => void add()}>
           {t("Add game folder...")}
-        </ButtonItem>
+        </Button>
       </PanelSectionRow>
-    </PanelSection>
+    </Section>
   );
 }

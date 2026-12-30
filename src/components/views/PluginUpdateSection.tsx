@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { ButtonItem, ConfirmModal, Navigation, PanelSection, PanelSectionRow, showModal } from "@decky/ui";
+import { ConfirmModal, Navigation, PanelSectionRow, showModal } from "@decky/ui";
 import { checkForPluginUpdate, installPluginUpdateRequest, PLUGIN_NAME, PLUGIN_VERSION } from "../../services/callables";
 import { errorText } from "../../services/formatters";
 import { showErrorModal } from "../../services/modals";
 import { DESKTOP_ACTIONS } from "../../services/platform";
 import type { PluginUpdateInfo } from "../../services/types";
+import { Button, Section, Status } from "./ui";
 import { t } from "../../i18n";
 
 // The desktop app checks for its own release file (for this OS) and downloads it through the browser.
@@ -28,7 +29,7 @@ function showManualInstall(file: string, size: number, savedZip: string) {
         t("File: {file}\nSize: {size} bytes ({sizeMb} MB)\nSaved to: {path}", { file, size, sizeMb, path: savedZip }) + "\n\n" +
         t("Decky plugins cannot replace themselves, so finish the update yourself:") + "\n" +
         t("1. Open Decky Settings > Developer.") + "\n" +
-        t("2. Choose Install Plugin from ZIP.") + "\n" +
+        t("2. Choose Install Plugin from ZIP File.") + "\n" +
         t("3. Select {file} from the Downloads folder and confirm.", { file })
       }
       strOKButtonText={t("OK")}
@@ -103,31 +104,25 @@ export function PluginUpdateSection({ busy, setBusy, offline, repositoryLabel }:
   );
 
   return (
-    <PanelSection title={DESKTOP ? t("App update") : t("Plugin update")}>
+    <Section
+      title={DESKTOP ? t("App update") : t("Plugin update")}
+      help={offline
+        ? t("Unavailable in offline mode.")
+        : t("Installed: {version}. Checks the releases of {repository}.", { version: PLUGIN_VERSION, repository: repositoryLabel })}
+    >
       <PanelSectionRow>
-        <ButtonItem
-          layout="below"
-          onClick={check}
-          disabled={busy || offline}
-          description={offline
-            ? t("Unavailable in offline mode.")
-            : t("Installed: {version}. Checks the releases of {repository}.", { version: PLUGIN_VERSION, repository: repositoryLabel })}
-        >
+        <Button onClick={check} disabled={busy || offline}>
           {DESKTOP ? t("Check for app update") : t("Check for plugin update")}
-        </ButtonItem>
+        </Button>
       </PanelSectionRow>
       {update?.update_available && (
         <PanelSectionRow>
-          <ButtonItem layout="below" onClick={confirmInstall} disabled={busy || !update.download_url}>
+          <Button kind="main" onClick={confirmInstall} disabled={busy || !update.download_url}>
             {t("Update to {version}", { version: update.latest_version })}
-          </ButtonItem>
+          </Button>
         </PanelSectionRow>
       )}
-      {status && (
-        <PanelSectionRow>
-          <div role="status" style={{ overflowWrap: "anywhere" }}>{status}</div>
-        </PanelSectionRow>
-      )}
-    </PanelSection>
+      <Status>{status}</Status>
+    </Section>
   );
 }

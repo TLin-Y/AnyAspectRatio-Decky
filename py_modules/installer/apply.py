@@ -78,7 +78,7 @@ def apply_mod_files(
     ini_adjustment_warnings: list[str] | None = None,
 ) -> list[str]:
     if mod.manual:
-        raise PluginError(f"Mod {mod.mod_id} must be installed manually; follow its ReadMe")
+        raise PluginError(f"Mod {mod.mod_id} must be installed manually; follow its Readme")
     game_root = game_folder.root(game_path)
     copies = [mod, *game_folder.mirrors(mod, game_root)]
     targets = {path: folders.resolve_inside(game_root, path) for copy in copies for path in copy.files}

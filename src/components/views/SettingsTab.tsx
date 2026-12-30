@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
 import {
-  ButtonItem,
   ConfirmModal,
-  DialogButton,
   DropdownItem,
-  PanelSection,
   PanelSectionRow,
   ToggleField,
   showModal,
@@ -17,13 +14,18 @@ import {
   savePluginSettings,
   setOfflineMode,
   updateDependencies,
+  getDiskUsage,
   getLog,
   setLanguagePreference,
 } from "../../services/callables";
 import { showErrorModal } from "../../services/modals";
-import { errorText, formatCatalogUpdate } from "../../services/formatters";
+import { errorText, formatBytes, formatCatalogUpdate } from "../../services/formatters";
 import { PluginUpdateSection } from "./PluginUpdateSection";
+import { Button, ButtonRow, Info, Label, Section, SmallButton, Status } from "./ui";
+import { LogText } from "./LogText";
+import { ScrollText } from "./ScrollText";
 import { EditableValue } from "./EditableValue";
+import { GuidePage } from "./GuidePage";
 import { GameFoldersSection } from "./GameFoldersSection";
 import { ExcludedGamesSection } from "./ExcludedGamesSection";
 import { DESKTOP_ACTIONS, type ResolutionChoice } from "../../services/platform";
@@ -38,10 +40,24 @@ type SettingsFormValues = PluginSettingsValues & {
 };
 
 const ExtraSettings = DESKTOP_ACTIONS?.SettingsSection;
-const PENDING_STYLE = { color: "#ff9830", fontWeight: "bold" } as const;
 
 function modCount(count: number): string {
   return count === 1 ? t("{count} mod", { count }) : t("{count} mods", { count });
+}
+
+function DiskUsage() {
+  const [text, setText] = useState("");
+  useEffect(() => {
+    let open = true;
+    getDiskUsage().then(
+      (bytes) => t("Plugin disk usage: {size}", { size: formatBytes(bytes) }),
+      (error) => t("Disk usage unavailable: {error}", { error: errorText(error) }),
+    ).then((usage) => { if (open) setText(usage); });
+    return () => {
+      open = false;
+    };
+  }, []);
+  return <Info role="status">{text}</Info>;
 }
 
 export function SettingsTab({ onDataChanged, onHiddenChanged }: { onDataChanged: () => void; onHiddenChanged: () => void }) {
@@ -56,7 +72,9 @@ export function SettingsTab({ onDataChanged, onHiddenChanged }: { onDataChanged:
   });
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
+  const [offlineStatus, setOfflineStatus] = useState("");
   const [resolutionStatus, setResolutionStatus] = useState("");
+  const [showGuide, setShowGuide] = useState(false);
   const [showMore, setShowMore] = useRemembered("settings.showMore", false);
   const manualRefresh = useManualRefresh();
   const [resolutionChoices, setResolutionChoices] = useState<ResolutionChoice[]>([]);
@@ -218,20 +236,12 @@ export function SettingsTab({ onDataChanged, onHiddenChanged }: { onDataChanged:
           strOKButtonText={t("Close")}
           strDescription={
             <div>
-              <div style={{ fontSize: "0.8em", opacity: 0.7, overflowWrap: "anywhere" }}>
+              <Info>
                 {log.path}
-              </div>
-              <pre
-                style={{
-                  maxHeight: "50vh",
-                  overflow: "auto",
-                  fontSize: "0.7em",
-                  whiteSpace: "pre-wrap",
-                  overflowWrap: "anywhere",
-                }}
-              >
-                {log.content || t("The log is empty.")}
-              </pre>
+              </Info>
+              <ScrollText maxHeight="50vh">
+                <LogText text={log.content || t("The log is empty.")} />
+              </ScrollText>
             </div>
           }
         />,
@@ -245,7 +255,7 @@ export function SettingsTab({ onDataChanged, onHiddenChanged }: { onDataChanged:
     setBusy(true);
     try {
       const result = await setOfflineMode(enabled);
-      setStatus(
+      setOfflineStatus(
         result.warning ? `${t("Offline mode is off.")} ${result.warning}` : enabled
           ? t("Offline mode is on. The plugin makes no internet connections.")
           : t("Offline mode is off."),
@@ -277,47 +287,65 @@ export function SettingsTab({ onDataChanged, onHiddenChanged }: { onDataChanged:
         label={label}
         value={values[key]}
         numeric={numeric}
+        inline={numeric}
         disabled={busy || !info}
         onCommit={(value) => void save({ ...values, [key]: value })}
       />
     </PanelSectionRow>
   );
 
+  const pending = info?.settings.ini_resolution_update_pending;
+  if (showGuide) return <GuidePage onBack={() => setShowGuide(false)} />;
   return (
     <>
+      <Section>
+        <PanelSectionRow><Button opens="guide" onClick={() => setShowGuide(true)}>{t("How to use")}</Button></PanelSectionRow>
+      </Section>
+      {!info && status && <Section><Status level="critical">{status}</Status></Section>}
       {ExtraSettings && <ExtraSettings />}
-      <PanelSection title={t("Language")}>
+      <Section title={t("Language")}>
         <PanelSectionRow>
-          <DropdownItem
+          <div className="aar-dropdown"><DropdownItem
+            bottomSeparator="none"
             layout="below"
             rgOptions={languageOptions}
             selectedOption={info?.settings.language ?? ""}
             disabled={busy}
             onChange={(option) => void changeLanguage(String(option.data))}
-          />
+          /></div>
         </PanelSectionRow>
-      </PanelSection>
-      <PanelSection title={t("Privacy")}>
+      </Section>
+      <Section title={t("Privacy")} help={t("Blocks all internet connections from this plugin. This plugin has zero tracking or upload code.")}>
         <PanelSectionRow>
           <ToggleField
-            label={t("Offline mode")}
-            description={t("Blocks all internet connections from this plugin. This plugin has zero tracking or upload code.")}
+            bottomSeparator="none"
+            label={<Label>{t("Offline mode")}</Label>}
             checked={info?.settings.offline_mode ?? false}
             disabled={busy || !info}
             onChange={changeOfflineMode}
           />
         </PanelSectionRow>
-      </PanelSection>
-      <PanelSection title={t("Default mod INI resolution")}>
+        <Status>{offlineStatus}</Status>
+      </Section>
+      <ExcludedGamesSection
+        saved={info?.settings.excluded_games}
+        disabled={busy || !info}
+        onChanged={async () => {
+          await load();
+          onHiddenChanged();
+        }}
+        onError={showError}
+      />
+      <Section title={t("Default mod INI resolution")} help={t("Only some mods support this.")}>
         {field(t("Width (pixels)"), "ini_resolution_width", true)}
         {field(t("Height (pixels)"), "ini_resolution_height", true)}
         {resolutionChoices.length > 0 && (
           <PanelSectionRow>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", width: "100%" }}>
+            <ButtonRow wrap>
               {resolutionChoices.map((choice) => (
-                <DialogButton
+                <SmallButton
+                  fit
                   key={`${choice.label}-${choice.width}x${choice.height}`}
-                  style={{ flex: "1 1 auto", width: "auto", minWidth: 0, padding: "6px 12px" }}
                   disabled={busy || !info}
                   onClick={() => void save({
                     ...values,
@@ -326,51 +354,27 @@ export function SettingsTab({ onDataChanged, onHiddenChanged }: { onDataChanged:
                   })}
                 >
                   {t("Use {label}: {width} x {height}", { label: choice.label, width: choice.width, height: choice.height })}
-                </DialogButton>
+                </SmallButton>
               ))}
-            </div>
+            </ButtonRow>
           </PanelSectionRow>
         )}
         <PanelSectionRow>
-          <ButtonItem layout="below" disabled={busy || !info} onClick={confirmUpdateCurrent}>
-            <span style={info?.settings.ini_resolution_update_pending ? PENDING_STYLE : undefined}>
-              {t("Update current")}{info?.settings.ini_resolution_update_pending ? " *" : ""}
-            </span>
-          </ButtonItem>
+          <Button kind={pending ? "main" : undefined} disabled={busy || !info} onClick={confirmUpdateCurrent}>
+            {t("Update current")}{pending ? " *" : ""}
+          </Button>
         </PanelSectionRow>
-        {info?.settings.ini_resolution_update_pending && (
-          <PanelSectionRow>
-            <div role="status" style={PENDING_STYLE}>
-              {t("Saved resolution has not been used to update current mods. Select Update current to apply it.")}
-            </div>
-          </PanelSectionRow>
-        )}
-        {resolutionStatus && (
-          <PanelSectionRow>
-            <div role="status">{resolutionStatus}</div>
-          </PanelSectionRow>
-        )}
-        <PanelSectionRow>
-          <div style={{ fontSize: "0.8em", opacity: 0.8 }}>
-            {t("Only some mods support this.")}
-          </div>
-        </PanelSectionRow>
-      </PanelSection>
+        <Status level="warning">
+          {pending && t("Saved resolution has not been used to update current mods. Select Update current to apply it.")}
+        </Status>
+        <Status>{resolutionStatus}</Status>
+      </Section>
       <GameFoldersSection
         folders={info?.settings.custom_game_dirs ?? []}
         disabled={busy || !info}
         onChanged={async () => {
           await load();
           onDataChanged();
-        }}
-        onError={showError}
-      />
-      <ExcludedGamesSection
-        games={info?.settings.excluded_games ?? []}
-        disabled={busy || !info}
-        onChanged={async () => {
-          await load();
-          onHiddenChanged();
         }}
         onError={showError}
       />
@@ -382,99 +386,85 @@ export function SettingsTab({ onDataChanged, onHiddenChanged }: { onDataChanged:
           repositoryLabel={repositoryLabel}
         />
       )}
-      <PanelSection title={t("Troubleshooting")}>
+      <Section>
         <PanelSectionRow>
-          <ButtonItem layout="below" disabled={busy} onClick={viewLog}>
-            {t("View log")}
-          </ButtonItem>
-        </PanelSectionRow>
-      </PanelSection>
-      <PanelSection>
-        <PanelSectionRow>
-          <ButtonItem layout="below" onClick={() => setShowMore(!showMore)}>
+          <Button onClick={() => setShowMore(!showMore)}>
             {showMore ? t("Hide more settings") : t("More settings")}
-          </ButtonItem>
+          </Button>
         </PanelSectionRow>
-      </PanelSection>
+      </Section>
       {showMore && (
         <>
-          <PanelSection>
+          <Section>
             <PanelSectionRow>
               <ToggleField
-                label={t("Show manual scan and update buttons")}
+                bottomSeparator="none"
+                label={<Label>{t("Show manual scan and update buttons")}</Label>}
                 checked={manualRefresh}
                 onChange={setManualRefreshShown}
               />
             </PanelSectionRow>
-          </PanelSection>
-          <PanelSection title={t("Mod source (GitHub)")}>
+          </Section>
+          <Section title={t("Troubleshooting")}>
+            <PanelSectionRow>
+              <Button disabled={busy} onClick={viewLog}>
+                {t("View log")}
+              </Button>
+            </PanelSectionRow>
+          </Section>
+          <Section
+            title={t("Mod source (GitHub)")}
+            help={info
+              ? info.catalog.origin === "cache"
+                ? t("Using downloaded catalog ({count} mods, fetched {time}).", {
+                    count: info.catalog.mod_count,
+                    time: info.catalog.fetched_at
+                      ? new Date(info.catalog.fetched_at).toLocaleString()
+                      : t("earlier"),
+                  })
+                : t("Using the catalog bundled with the plugin ({count} mods).", {
+                    count: info.catalog.mod_count,
+                  })
+              : t("Loading settings...")}
+          >
             {field(t("Repository"), "catalog_repository_url")}
             {field(t("Branch, tag, or commit"), "catalog_ref")}
             {field(t("Catalog file path"), "catalog_path")}
-            <PanelSectionRow>
-              <div role="status" style={{ overflowWrap: "anywhere" }}>
-                {info
-                  ? info.catalog.origin === "cache"
-                    ? t("Using downloaded catalog ({count} mods, fetched {time}).", {
-                        count: info.catalog.mod_count,
-                        time: info.catalog.fetched_at
-                          ? new Date(info.catalog.fetched_at).toLocaleString()
-                          : t("earlier"),
-                      })
-                    : t("Using the catalog bundled with the plugin ({count} mods).", {
-                        count: info.catalog.mod_count,
-                      })
-                  : t("Loading settings...")}
-              </div>
-            </PanelSectionRow>
-            {info?.catalog.warning && (
-              <PanelSectionRow>
-                <div role="status">{info.catalog.warning}</div>
-              </PanelSectionRow>
-            )}
-          </PanelSection>
-          <PanelSection title={t("Local mod archives")}>
+            <Status level="warning">{info?.catalog.warning}</Status>
+          </Section>
+          <Section
+            title={t("Local mod archives")}
+            help={t("Name each zip after its game (for example \"Game Name-v1.0.zip\") or include its Steam app ID in brackets. Contents are extracted next to the game's executable.")}
+          >
             {field(t("Folder containing *.zip mods"), "local_archive_dir")}
             <PanelSectionRow>
-              <ButtonItem layout="below" onClick={chooseFolder} disabled={busy || !info}>
+              <Button onClick={chooseFolder} disabled={busy || !info}>
                 {t("Choose folder...")}
-              </ButtonItem>
+              </Button>
             </PanelSectionRow>
-            <PanelSectionRow>
-              <div role="status" style={{ overflowWrap: "anywhere" }}>
-                {t("Name each zip after its game (for example \"Game Name-v1.0.zip\") or include its Steam app ID in brackets. Contents are extracted next to the game's executable.")}
-                {info && info.settings.local_archive_dir
-                  ? " " + t("{count} valid archive(s) found.", { count: info.local_archives.count })
-                  : ""}
-              </div>
-            </PanelSectionRow>
+            <Status>{info?.settings.local_archive_dir && t("{count} valid archive(s) found.", { count: info.local_archives.count })}</Status>
             {info?.local_archives.warnings.map((warning, index) => (
-              <PanelSectionRow key={`${index}-${warning}`}>
-                <div role="status" style={{ overflowWrap: "anywhere" }}>{warning}</div>
-              </PanelSectionRow>
+              <Status key={`${index}-${warning}`} level="warning">{warning}</Status>
             ))}
-          </PanelSection>
-          <PanelSection title={t("Settings")}>
+          </Section>
+          <Section
+            title={t("Settings")}
+            help={info && (
+              <>
+                <DiskUsage />
+                {t("Data and cache: {path}", { path: info.paths.data_dir })}
+                <br />
+                {t("Log file: {path}", { path: info.paths.log_file })}
+              </>
+            )}
+          >
             <PanelSectionRow>
-              <ButtonItem layout="below" onClick={resetToDefaults} disabled={busy || !info}>
+              <Button onClick={resetToDefaults} disabled={busy || !info}>
                 {t("Reset to defaults")}
-              </ButtonItem>
+              </Button>
             </PanelSectionRow>
-            {status && (
-              <PanelSectionRow>
-                <div role="status" style={{ overflowWrap: "anywhere" }}>{status}</div>
-              </PanelSectionRow>
-            )}
-            {info && (
-              <PanelSectionRow>
-                <div style={{ overflowWrap: "anywhere", fontSize: "0.8em", opacity: 0.7 }}>
-                  {t("Data and cache: {path}", { path: info.paths.data_dir })}
-                  <br />
-                  {t("Log file: {path}", { path: info.paths.log_file })}
-                </div>
-              </PanelSectionRow>
-            )}
-          </PanelSection>
+            <Status>{status}</Status>
+          </Section>
         </>
       )}
     </>

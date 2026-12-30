@@ -4,16 +4,14 @@ import { useState } from "react";
 // state kept only in React would reset to the first tab when the dialog closes.
 const values = new Map<string, unknown>();
 
-export function remember<T>(key: string, value: T): void {
-  values.set(key, value);
-}
-
-/** useState whose value outlives the component, for state that must survive a remount. */
-export function useRemembered<T>(key: string, initial: T): [T, (value: T) => void] {
-  const [value, setValue] = useState<T>(values.has(key) ? (values.get(key) as T) : initial);
-  const set = (next: T) => {
-    values.set(key, next);
-    setValue(next);
+/** useState whose value outlives the component, for state that must survive a remount. A function gets the latest value, also before a redraw. */
+export function useRemembered<T>(key: string, initial: T): [T, (value: T | ((latest: T) => T)) => void] {
+  const latest = () => (values.has(key) ? (values.get(key) as T) : initial);
+  const [value, setValue] = useState<T>(latest());
+  const set = (next: T | ((latest: T) => T)) => {
+    const result = typeof next === "function" ? (next as (latest: T) => T)(latest()) : next;
+    values.set(key, result);
+    setValue(result);
   };
   return [value, set];
 }

@@ -3,7 +3,7 @@ import type { SupportedGameReport, PluginSettingsInfo, PluginUpdateInfo, Credits
 
 // Must match "name" in plugin.json and PLUGIN_NAME in helper/__init__.py.
 export const PLUGIN_NAME = "AnyAspectRatio";
-export const PLUGIN_VERSION = "2.5";
+export const PLUGIN_VERSION = "2.6";
 
 export const DEFAULT_PICKER_DIRECTORY = "/home/deck/Downloads";
 
@@ -80,6 +80,8 @@ export const setModApplied = callable<
     applied: boolean;
     conflicting_files: string[];
     ini_changes?: string[];
+    /** Apply is an update that waits: these settings would go back to their defaults. */
+    lost_settings?: string[];
     ini_adjustment_warning?: string;
     warning?: string;
   }
@@ -120,6 +122,6 @@ export const saveModIni = callable<
   { saved: boolean; ini_file: string | null; permissions_preserved: boolean }
 >("save_mod_ini");
 
-export const getModReadme = callable<[string], { title: string; content: string }>(
+export const getModReadme = callable<[string], { content: string }>(
   "get_mod_readme",
 );

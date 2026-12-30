@@ -1,46 +1,106 @@
-import { ButtonItem, DialogButton, PanelSectionRow } from "@decky/ui";
-import { useState } from "react";
+import { PanelSectionRow } from "@decky/ui";
+import { Fragment, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { APPLIED_BLUE, HIGHLIGHT_YELLOW } from "../../services/formatters";
-import { isEditableIniLine } from "../../services/modals";
-import { gameName, isFolderGame, type ModLogResult, type SupportedGame } from "../../services/types";
+import { isEditableIniLine, splitIniLine } from "../../services/iniLine";
+import { ON_WINDOWS } from "../../services/platform";
+import { gameName, isFolderGame, modApplied, type ModLogResult, type SupportedGame } from "../../services/types";
+import { Button, Heading, Info, LEVEL_COLORS, Name, SubPage, type Level } from "./ui";
 import { EditableValue } from "./EditableValue";
+import { LogText } from "./LogText";
+import { ScrollText } from "./ScrollText";
 import { t } from "../../i18n";
 
-const GUIDE_STYLE = { color: "#8b929a", fontSize: "0.85em", overflowWrap: "anywhere", whiteSpace: "pre-wrap" } as const;
+/** A setting's name may break between its words, "Anisotropic|Filtering", and not inside one. */
+const breakable = (name: string) => name.replace(/([a-z\d])(?=[A-Z])|([_.])(?=.)/g, "$&\u200b");
+/** A longer value, such as a path, gets the full width below its name. */
+const MAX_INLINE_VALUE = 20;
+
+/** One setting: only its value can be edited. */
+function IniSetting({ line, id, disabled, onCommit }: { line: string; id: string; disabled: boolean; onCommit: (line: string) => void }) {
+  const { name, value, comment, before, after } = splitIniLine(line);
+  return (
+    <>
+      <EditableValue inline={!!name && value.length <= MAX_INLINE_VALUE} label={name ? breakable(name) : undefined} name={id} value={value} disabled={disabled} onCommit={(next) => onCommit(before + next + after)} />
+      {comment && <Info>{comment}</Info>}
+    </>
+  );
+}
 
 function IniText({ line }: { line: string }) {
   const text = line.trim();
   if (!text) return <div style={{ height: "0.5em" }} />;
-  if (text.startsWith("[")) return <strong style={{ color: APPLIED_BLUE, marginTop: "0.5em", overflowWrap: "anywhere" }}>{text}</strong>;
-  return <div style={{ ...GUIDE_STYLE, fontStyle: "italic" }}>{text.replace(/^[;#]\s?/, "")}</div>;
+  if (text.startsWith("[")) return <Heading>{text}</Heading>;
+  return <Info>{text.replace(/^[;#]\s?/, "")}</Info>;
 }
 
-// Tags hold only letters, digits, - and _, so "4x3-to-16x9" stands for "4:3 -> 16:9".
+// Tags hold only letters, digits, - and _, so "4x3-to-16x9" stands for "4:3 -> 16:9", "for-16x10" for "for 16:10" and "v1-2-2" for "v1.2.2".
 function tagLabel(tag: string): string {
   return tag
+    .replace(/\bv(\d+)-(\d+)-(\d+)\b/g, "v$1.$2.$3")
     .replace(/[-_]/g, " ")
-    .replace(/(\d+)x(\d+) to (\d+)x(\d+)/g, "$1:$2 -> $3:$4")
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+    .replace(/\b(\d{1,2})x(\d{1,2})\b/g, "$1:$2")
+    .replace(/(:\d+) to (\d+:)/g, "$1 -> $2")
+    .replace(/\b(fov|wip|f9)\b/g, (word) => word.toUpperCase())
+    .replace(/\breadme\b/g, "Readme")
+    .replace(/^\w/, (letter) => letter.toUpperCase());
 }
 
-export function GameTitle({ game, index, unresolved = false }: {
-  game: SupportedGame; index?: number; unresolved?: boolean;
-}) {
-  const color = unresolved ? "#9e9e9e" : game.manual ? "#ff9830" : game.matched_by_executable ? "#9e9e9e" : APPLIED_BLUE;
+/** The tags with words of their own; the others are names and numbers. */
+const tagText = (tag: string): string => ({
+  "read-readme": t("Read Readme"), "back-up-save": t("Back up save"), "may-be-outdated": t("May be outdated"), "set-windowed": t("Set windowed"),
+  "set-fullscreen": t("Set fullscreen"), "stretch": t("Stretch"), "text-size": t("Text size"), "proton-only": t("Proton only"),
+}[tag] ?? tagLabel(tag));
+
+const LEVEL_ORDER = Object.keys(LEVEL_COLORS);
+// A catalog tag is a warning when it starts with one of these words.
+const WARNING_TAG = /^(read|back-up|may-be|set|proton-only|game|launcher|stretch)\b/;
+
+export const GameName = ({ game, title }: { game: SupportedGame; title?: boolean }) => <Name on={title || modApplied(game)} title={title}>{gameName(game)}</Name>;
+
+/** The small line under a game's name, the most important first; undefined when there is nothing to say. */
+export function gameTags(game: SupportedGame) {
+  const tags: { text: string; level: Level }[] = [];
+  const add = (level: Level, text: string | false | undefined) => { if (text) tags.push({ text, level }); };
+  add("critical", game.offline_only && t("Offline only"));
+  add("critical", game.manual && t("Manual install"));
+  add("warning", game.update_available && t("New version"));
+  for (const tag of game.display_tags ?? []) if (!ON_WINDOWS || tag !== "proton-only") add(WARNING_TAG.test(tag) ? "warning" : "info", tagText(tag));
+  add("info", game.source_kind === "local_archive" && t("Custom"));
+  add("info", isFolderGame(game) ? t("Folder") : game.matched_by_executable && ".exe");
+  add("info", game.runtime);
+  if (!tags.length) return undefined;
+  tags.sort((a, b) => LEVEL_ORDER.indexOf(a.level) - LEVEL_ORDER.indexOf(b.level));
   return (
-    <strong style={{ display: "block", overflowWrap: "anywhere", color }}>
-      {index !== undefined && `${index + 1}. `}
-      {gameName(game)}
-      {[...(game.display_tags ?? []), ...(game.manual ? ["manual"] : [])].map((tag) =>
-        ` (${tagLabel(tag)})`,
-      )}
-      {game.offline_only && ` (${t("Offline")})`}
-      {game.source_kind === "local_archive" && ` (${t("Custom")})`}
-      {game.update_available && <span style={{ color: HIGHLIGHT_YELLOW }}>{` (${t("New")})`}</span>}
-      {isFolderGame(game) ? ` (${t("Folder")})` : (unresolved || game.matched_by_executable) && " (.exe)"}
-      {game.runtime && <span style={{ color: "#9e9e9e", fontWeight: "normal" }}>{` - ${game.runtime}`}</span>}
-    </strong>
+    <Info>
+      {tags.map(({ text, level }, index) => (
+        <Fragment key={text}>{index > 0 && " · "}<span style={{ color: LEVEL_COLORS[level] }}>{text}</span></Fragment>
+      ))}
+    </Info>
+  );
+}
+
+export const GameTitle = ({ game, title }: { game: SupportedGame; title?: boolean }) => (
+  <div>
+    <GameName game={game} title={title} />
+    <div>{gameTags(game)}</div>
+  </div>
+);
+
+/** Below the name on every page of a game: "v1.0.7 · TLin-Y" and its folder. "v? → v1.1.0" when the files there are not from this version. */
+function GameFacts({ game }: { game: SupportedGame }) {
+  const other = game.files_present.length > 0 && game.installed_version !== game.mod_version;
+  const authors = game.mod_authors?.join(", ");
+  return (
+    <>
+      <Info>
+        {game.mod_version && (
+          <span style={{ color: LEVEL_COLORS[other ? "warning" : "info"] }}>{other && `v${game.installed_version || "?"} → `}v{game.mod_version}</span>
+        )}
+        {game.mod_version && authors && " · "}
+        {authors}
+      </Info>
+      {game.game_path && <Info>{t("Game folder: {path}", { path: game.game_path })}</Info>}
+    </>
   );
 }
 
@@ -65,14 +125,10 @@ function ReadmeImage({ src, alt }: { src?: string; alt?: string }) {
   );
 }
 
-export const LogText = ({ text }: { text: string }) => (
-  <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{text}</pre>
-);
-
 type Props = {
   game: SupportedGame;
   view: "manage" | "readme" | "log";
-  readme: { title: string; content: string; loading: boolean };
+  readme: { content: string; loading: boolean };
   logs: ModLogResult[] | null;
   ini: { lines: string[]; loaded: boolean; exists: boolean; saving: boolean; status: string };
   onBack: () => void;
@@ -82,75 +138,74 @@ type Props = {
 export function GameDetails({ game, view, readme, logs, ini, onBack, onIniCommit }: Props) {
   const [showFiles, setShowFiles] = useState(false);
   return (
-    <>
+    <SubPage onBack={onBack}>
       <PanelSectionRow>
-        <ButtonItem layout="below" onClick={onBack}>{t("Back to games")}</ButtonItem>
+        <Button onClick={onBack}>{t("Back to games")}</Button>
       </PanelSectionRow>
-      <PanelSectionRow><GameTitle game={game} /></PanelSectionRow>
+      <PanelSectionRow>
+        <GameTitle game={game} title />
+        <GameFacts game={game} />
+      </PanelSectionRow>
       {view === "readme" ? (
         <PanelSectionRow>
-          <div className="aar-scroll-pane aar-readme" style={{ maxHeight: "60vh", overflowY: "auto", overflowWrap: "anywhere" }}>
-            {readme.loading ? t("Loading ReadMe...") : (
-              <>
-                <div style={{ opacity: 0.7, fontSize: "0.85em" }}>
-                  {t("Game folder: {path}", { path: game.game_path ?? t("unknown") })}
-                </div>
-                <strong>{readme.title}</strong>
+          <ScrollText>
+            <div className="aar-scroll-pane aar-readme">
+              {readme.loading ? t("Loading Readme...") : (
                 <ReactMarkdown components={{ img: ({ src, alt }) => <ReadmeImage src={typeof src === "string" ? src : undefined} alt={alt} /> }}>
                   {readme.content}
                 </ReactMarkdown>
-              </>
-            )}
-          </div>
+              )}
+            </div>
+          </ScrollText>
         </PanelSectionRow>
       ) : view === "log" ? (
         <PanelSectionRow>
-          <div className="aar-scroll-pane" style={{ maxHeight: "60vh", overflowY: "auto", overflowWrap: "anywhere", width: "100%" }}>
-            {logs ? logs.map((entry) => (
-              <div key={entry.name}>
-                <strong>{entry.name}</strong>
-                {"error" in entry ? (
-                  <div role="status">{t("Could not load log: {error}", { error: entry.error })}</div>
-                ) : (
-                  <>
-                    {entry.truncated && <div>{t("Showing the last 256 KiB of this log.")}</div>}
-                    <LogText text={entry.content} />
-                  </>
-                )}
-              </div>
-            )) : t("Loading mod log...")}
-          </div>
+          <ScrollText>
+            <div className="aar-scroll-pane">
+              {logs ? logs.map((entry) => (
+                <div key={entry.name}>
+                  <Name title>{entry.name}</Name>
+                  {"error" in entry ? (
+                    <Info role="status" level="warning">{t("Could not load log: {error}", { error: entry.error })}</Info>
+                  ) : (
+                    <>
+                      {entry.truncated && <Info>{t("Showing the last 256 KiB of this log.")}</Info>}
+                      <LogText text={entry.content} />
+                    </>
+                  )}
+                </div>
+              )) : t("Loading mod log...")}
+            </div>
+          </ScrollText>
         </PanelSectionRow>
       ) : (
         <>
           {game.mod_files.length > 0 && (
             <PanelSectionRow>
-              <DialogButton
-                style={{ width: "auto", minWidth: 0, padding: "4px 10px", fontSize: "0.85em", color: "#8b929a" }}
-                onClick={() => setShowFiles((shown) => !shown)}
-              >
+              <Button onClick={() => setShowFiles((shown) => !shown)}>
                 {t("Mod files ({count})", { count: game.mod_files.length })}
-              </DialogButton>
+              </Button>
             </PanelSectionRow>
           )}
           {showFiles && game.mod_files.map((file) => (
-            <PanelSectionRow key={file}><div style={GUIDE_STYLE}>{file}</div></PanelSectionRow>
+            <PanelSectionRow key={file}><Info>{file}</Info></PanelSectionRow>
           ))}
           {game.ini_file ? (
             <>
-              <PanelSectionRow><strong>{t("Configuration: {file}", { file: game.ini_file })}</strong></PanelSectionRow>
+              <PanelSectionRow><Name title>{t("Configuration: {file}", { file: game.ini_file })}</Name></PanelSectionRow>
               {(!ini.loaded || !ini.exists || ini.saving) && (
                 <PanelSectionRow>
-                  <div style={GUIDE_STYLE}>
+                  <Info>
                     {!ini.loaded ? t("Loading INI configuration...") : !ini.exists ? t("INI file is not installed yet.") : t("Saving configuration...")}
-                  </div>
+                  </Info>
                 </PanelSectionRow>
               )}
               {ini.lines.map((line, index) => (
                 <PanelSectionRow key={`${game.mod_id}-ini-line-${index}`}>
                   {isEditableIniLine(line) ? (
-                    <EditableValue
-                      value={line}
+                    <IniSetting
+                      id={`ini ${index}`}
+                      line={line}
                       disabled={!ini.loaded}
                       onCommit={(value) => onIniCommit(index, value)}
                     />
@@ -159,13 +214,13 @@ export function GameDetails({ game, view, readme, logs, ini, onBack, onIniCommit
                   )}
                 </PanelSectionRow>
               ))}
-              {ini.status && <PanelSectionRow><div role="status">{ini.status}</div></PanelSectionRow>}
+              {ini.status && <PanelSectionRow><Info role="status" level="text">{ini.status}</Info></PanelSectionRow>}
             </>
           ) : (
-            <PanelSectionRow><div>{t("This mod does not define an INI configuration file.")}</div></PanelSectionRow>
+            <PanelSectionRow><Info>{t("This mod does not define an INI configuration file.")}</Info></PanelSectionRow>
           )}
         </>
       )}
-    </>
+    </SubPage>
   );
 }

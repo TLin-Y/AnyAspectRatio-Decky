@@ -13,6 +13,7 @@ from utils import folders, text_files, zips
 MAX_LOCAL_ARCHIVES = 500
 MAX_LOCAL_ARCHIVE_FILES = 5000
 MAX_SCAN_DEPTH = 2
+LOCAL_MOD_PREFIX = "local-"  # The ids of mods from the user's own zips.
 # How deep to look for a game's main executable below its install folder.
 MAX_EXECUTABLE_DEPTH = 3
 INDEX_VERSION = 1
@@ -228,7 +229,7 @@ def build_local_mods(
         installed_files = tuple(f"{prefix}{name}" for name in archive.files)
 
         mods[app.app_id] = ModDefinition(
-            mod_id=f"local-{app.app_id}",
+            mod_id=f"{LOCAL_MOD_PREFIX}{app.app_id}",
             name=f"{archive.name} (local archive)",
             steam_app_id=app.app_id,
             install_dir=app.install_dir,

@@ -21,6 +21,14 @@ function ask<Answer>(dismissed: Answer, render: (answer: (value: Answer) => void
   });
 }
 
+/** The game above the question. One block: Steam lines up the parts of a title side by side. */
+const gameTitle = (gameName: string, question: string) => (
+  <div>
+    <div style={{ color: HIGHLIGHT_YELLOW }}>{gameName}</div>
+    {question}
+  </div>
+);
+
 export function confirmFileReplacement(
   gameName: string,
   conflictingFiles: string[],
@@ -29,17 +37,14 @@ export function confirmFileReplacement(
   const backupConflicts = conflictingFiles.filter((file) => backupFiles.includes(file));
   const otherConflicts = conflictingFiles.filter((file) => !backupFiles.includes(file));
   const description = backupConflicts.length > 0
-    ? t("This mod requires replacing the original {files}. The original file will be backed up so it can be restored when you unapply the mod.", { files: backupConflicts.join(", ") }) +
+    ? t("This mod requires replacing the original {files}. The original file will be backed up so it can be restored when you remove the mod.", { files: backupConflicts.join(", ") }) +
       (otherConflicts.length ? `\n\n${t("Other conflicting files:")}\n${otherConflicts.join("\n")}` : "") +
       `\n\n${t("Go ahead?")}`
     : `${t("{game} has files that differ from this mod's source:", { game: gameName })}\n${conflictingFiles.join("\n")}\n\n` +
       t("Replace these files? Choosing \"Keep existing files\" preserves them and still applies the other mod files.");
   return ask(false, (answer) => (
     <ConfirmModal
-      strTitle={<>
-        <span style={{ display: "block", color: HIGHLIGHT_YELLOW }}>{gameName}</span>
-        {backupConflicts.length > 0 ? t("Replace original game file?") : t("Existing mod files differ")}
-      </>}
+      strTitle={gameTitle(gameName, backupConflicts.length > 0 ? t("Replace original game file?") : t("Existing mod files differ"))}
       strDescription={description}
       strOKButtonText={backupConflicts.length > 0 ? t("Replace original file") : t("Replace files")}
       strCancelButtonText={t("Keep existing files")}
@@ -74,6 +79,29 @@ export const confirmBatchApply = (gameNames: string[]) => confirmAction(
   t("Apply"),
 );
 
+const SettingLines = ({ lines }: { lines: string[] }) => (
+  <>
+    {lines.map((line) => (
+      <div key={line} style={{ fontFamily: "monospace", fontSize: "0.85em", overflowWrap: "anywhere" }}>{line}</div>
+    ))}
+  </>
+);
+
+/** An update replaces the INI: the user sees which of their settings go, to set them again. */
+export const confirmUpdate = (gameName: string, version: string, lostSettings: string[]) => ask(false, (answer) => (
+  <ConfirmModal
+    strTitle={gameTitle(gameName, version ? t("Update to {version}?", { version: `v${version}` }) : t("Update"))}
+    strDescription={t("These settings go back to their defaults. You can set them again on the Edit page.")}
+    strOKButtonText={t("Update")}
+    strCancelButtonText={t("Cancel")}
+    onOK={() => answer(true)}
+    onCancel={() => answer(false)}
+    onEscKeypress={() => answer(false)}
+  >
+    <SettingLines lines={lostSettings} />
+  </ConfirmModal>
+));
+
 export const confirmModifiedIniRemoval = (gameName: string, iniFiles: string[], changes: string[] = []) => ask(true, (answer) => (
   <ConfirmModal
     strTitle={t("Keep modified configuration?")}
@@ -87,12 +115,10 @@ export const confirmModifiedIniRemoval = (gameName: string, iniFiles: string[], 
     onEscKeypress={() => answer(true)}
   >
     {changes.length > 0 && (
-      <div style={{ fontSize: "0.85em" }}>
-        <div>{t("Changed settings:")}</div>
-        {changes.map((line) => (
-          <div key={line} style={{ fontFamily: "monospace", overflowWrap: "anywhere" }}>{line}</div>
-        ))}
-      </div>
+      <>
+        <div style={{ fontSize: "0.85em" }}>{t("Changed settings:")}</div>
+        <SettingLines lines={changes} />
+      </>
     )}
   </ConfirmModal>
 ));
@@ -149,15 +175,6 @@ export function showLaunchOptionsInfo(
     );
     closeModal = modal.Close;
   });
-}
-
-export function isEditableIniLine(line: string): boolean {
-  const trimmed = line.trim();
-  return (
-    trimmed.length > 0 &&
-    !/^\[[^\]]*\]\s*(?:[;#].*)?$/.test(trimmed) &&
-    !/^[;#]/.test(trimmed)
-  );
 }
 
 export const chooseGame = (games: SupportedGame[]) => ask<SupportedGame | null>(null, (answer) => (
